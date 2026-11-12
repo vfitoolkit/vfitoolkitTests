@@ -26,7 +26,7 @@ simoptions.n_semiz=simoptionsbaseline.n_semiz;
 simoptions.semiz_grid=simoptionsbaseline.semiz_grid;
 simoptions.SemiExoStateFn=simoptionsbaseline.SemiExoStateFn;
 
-ReturnFn=@(d2,d3,a,semiz,z,r,w,kappa_j,sigma,agej,Jr,pension,uempbenefit,searcheffortcost) ReturnFn_nod1_z_noe_noa1_semiz(d2,d3,a,semiz,z,r,w,kappa_j,sigma,agej,Jr,pension,uempbenefit,searcheffortcost);
+ReturnFn=@(d2,d3,a,semiz,z,r,w,kappa_j,sigma,agej,Jr,pension,uempbenefit,searcheffortcost,transfer) ReturnFn_nod1_z_noe_noa1_semiz(d2,d3,a,semiz,z,r,w,kappa_j,sigma,agej,Jr,pension,uempbenefit,searcheffortcost,transfer);
 
 % Experience asset u
 vfoptions.experienceassetu=1;

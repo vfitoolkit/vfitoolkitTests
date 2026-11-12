@@ -21,7 +21,7 @@ n_z=0;
 z_grid=[];
 pi_z=[];
 
-ReturnFn=@(d2,a,r,w,kappa_j,sigma,agej,Jr,pension) ReturnFn_nod1_noz_noe_noa1_nosemiz(d2,a,r,w,kappa_j,sigma,agej,Jr,pension);
+ReturnFn=@(d2,a,r,w,kappa_j,sigma,agej,Jr,pension,transfer) ReturnFn_nod1_noz_noe_noa1_nosemiz(d2,a,r,w,kappa_j,sigma,agej,Jr,pension,transfer);
 
 % Experience asset u
 vfoptions.experienceassetu=1;

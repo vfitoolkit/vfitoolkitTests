@@ -34,23 +34,19 @@
 % doPart(15): 2A2 cross-tests
 % doPart(16): 2A2 noa1 nosemiz (figs 49-56)
 % doPart(17): 2A2 noa1 semiz (figs 57-64)
-% doPart(18): 2A2 a1 nosemiz (figs 65-72)   - DIES HERE, see below
-% doPart(19): 2A2 a1 semiz (figs 73-80)     - never reached
+% doPart(18): 2A2 a1 nosemiz (figs 65-72)
+% doPart(19): 2A2 a1 semiz (figs 73-80)
 % doPart(20): multi-period statistics, the refusal set (AutoCorrTransProbs, and the M>1 windows of CrossSectionCovarCorr,
 %             AgeConditionalStats_CrossSectionCovarCorr and LifeCycleProfiles, refuse the assets they do not handle)
 % doPart(21): multi-period statistics with a fake experience asset, all four commands vs the standard-asset model (+ PType)
 % doPart(22): multi-period statistics with a genuine experience asset vs a brute-force transition matrix
 %             (d1 a1 z e; the same with grid interpolation; semiz; noa1 with2A2)
-% Parts 20-22 come after part 18, which dies (see below): to run them, set parts 18 and 19 to zero.
 %
-% THE RUN OF 2026-09-21 STOPPED IN PART 18, at the first fig-65 solve:
-%   Arrays have incompatible sizes of 202 and 303 in dimension 1
-%   ValueFnIter_FHorz_ExpAsset_DC1_nod1_noz_raw line 172
-% That is the expected state of this tier, not a regression: the 2A2 with-a1 tiers are written
-% test-first (see the WITH 2A2 banner below), and the toolkit port has only reached the noa1
-% tiers - parts 16 and 17 ran clean. Because the bank dies there, it never reaches CoreSummary and
-% the run produces no verdict line. To get one for everything that IS implemented, set parts 18
-% and 19 to zero; parts 1-17 then run to the end and the summary reports on them.
+% All 22 parts run to the end in one MATLAB session. The full run of 2026-11-12 (after the EVmatmul
+% conversion of ValueFnIter/FHorz/ExperienceAsset/**): 2580 checks (2536 identities + 44 close-to-zero),
+% 1 failed. The one failure is a known DC2A Policy tie in part 14 (2a1 semiz): Policy differs by 1
+% index while V differs by only 1.9e-09, the same V gap as the 2026-09-21 baseline, so two
+% choices are tied and DC2A picks the other one.
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so Fig 42
 % is the same test whatever doPart says, and a png from a previous run is never overwritten by a
@@ -595,9 +591,8 @@ end % doPart(14): 2a1 semiz (figs 41-48)
 % are the only endogenous states and DC/GI are irrelevant), then with a1 (figs 65-80, three
 % endogenous states, with DC1/GI1/DC1+GI1 operating on a1).
 %
-% AS OF WRITING most of these error out: of the 384 raws in ValueFnIter/FHorz/ExperienceAsset only
-% ValueFnIter_FHorz_ExpAsset_{,nod1_}noz_raw carry an l_a2==2 arm (plus 4 QuasiHyperbolic
-% siblings). The bank is the specification; the toolkit port follows it.
+% These were written test-first, ahead of the toolkit port; the port is now done and all five 2A2
+% parts (15-19) run clean.
 % The cross-tests below are the machine-precision checks; run them FIRST, since CrossTests5/6/7
 % (no z, no e) sit on the two raws that already work and so are the smoke test for the whole tier.
 CoreFHorzExpAsset_setup

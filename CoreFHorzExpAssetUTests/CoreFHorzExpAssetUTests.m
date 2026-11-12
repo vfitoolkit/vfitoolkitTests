@@ -30,7 +30,7 @@
 % doPart(11): a1 semiz fake-experienceassetu cross-tests
 % doPart(12): 2a1 nosemiz (figs 33-40)
 % doPart(13): 2a1 nosemiz cross-tests
-% doPart(14): 2a1 semiz (figs 41-48) - WILL ERROR: there is no ExpAssetUSemiExo DC2A/GI2A family
+% doPart(14): 2a1 semiz (figs 41-48)
 % doPart(15): with2A2 noa1 figs 49-56        (two EXPERIENCE assets, nosemiz)
 % doPart(16): with2A2 noa1 semiz figs 57-64  (two EXPERIENCE assets, semiz)
 % doPart(17): with2A2 WITH a1 figs 65-72     (a1 + two experience assets, nosemiz)
@@ -40,8 +40,6 @@
 %             CrossSectionCovarCorr, AgeConditionalStats_CrossSectionCovarCorr and LifeCycleProfiles: runs, both flags, missing n_u/u_grid/pi_u)
 % doPart(21): multi-period statistics, experienceassetu with a degenerate u (u_grid=[1;1], pi_u=[0.3;0.7]) vs experienceasset (+ PType)
 % doPart(22): multi-period statistics, genuine u vs a brute-force transition matrix (d1 a1 z e; with GI; semiz; noa1 with2A2)
-%             in the toolkit yet, so this part is here test-first. It is left at 1 because that is
-%             what the bank does today; set it to 0 to get a clean run of everything else.
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so Fig 42
 % is the same test whatever doPart says, and a png from a previous run is never overwritten by a
@@ -87,7 +85,10 @@
 % on 2026-10-12/13, BEFORE those edits, so nothing has actually demonstrated it. That is what this
 % guard is for. Parts are independent (no part reads another's output and nothing is passed through
 % a .mat), so running this subset is safe.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,1,1];
+% The full run of 2026-11-12 (after the EVmatmul conversion of ValueFnIter/FHorz/ExperienceAssetu/**): all 22 parts in one
+% MATLAB session, 2525 checks (2482 identities + 43 close-to-zero), 1 failed - a DC2A Policy tie in part 14 (Policy
+% differs by 1 index while V differs by 9.3e-10).
+doPart=ones(1,22); % 2026-11-12: full run, regression for the EVmatmul conversion of ValueFnIter/FHorz/ExperienceAssetu/** (every part solves through the converted raws).
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')

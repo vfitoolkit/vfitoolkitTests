@@ -17,7 +17,7 @@ function output=CoreFHorzQHExpAssetU_nod1_z_noe_noa1_nosemiz(n_d,n_a,n_a_big,n_z
 vfoptions=struct();
 simoptions=struct();
 
-ReturnFn=@(d2,a,z,r,w,kappa_j,sigma,agej,Jr,pension) ReturnFn_nod1_z_noe_noa1_nosemiz(d2,a,z,r,w,kappa_j,sigma,agej,Jr,pension);
+ReturnFn=@(d2,a,z,r,w,kappa_j,sigma,agej,Jr,pension,transfer) ReturnFn_nod1_z_noe_noa1_nosemiz(d2,a,z,r,w,kappa_j,sigma,agej,Jr,pension,transfer);
 
 % Experience asset u
 vfoptions.experienceassetu=1;

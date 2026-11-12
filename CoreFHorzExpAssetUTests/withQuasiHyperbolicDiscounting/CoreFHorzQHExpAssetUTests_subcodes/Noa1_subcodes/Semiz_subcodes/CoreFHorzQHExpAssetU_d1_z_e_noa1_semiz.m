@@ -33,7 +33,7 @@ simoptions.n_e=simoptionsbaseline.n_e;
 simoptions.pi_e=simoptionsbaseline.pi_e;
 simoptions.e_grid=simoptionsbaseline.e_grid;
 
-ReturnFn=@(d1,d2,d3,a,semiz,z,e,r,w,kappa_j,sigma,varphi,eta,agej,Jr,pension,uempbenefit,searcheffortcost) ReturnFn_d1_z_e_noa1_semiz(d1,d2,d3,a,semiz,z,e,r,w,kappa_j,sigma,varphi,eta,agej,Jr,pension,uempbenefit,searcheffortcost);
+ReturnFn=@(d1,d2,d3,a,semiz,z,e,r,w,kappa_j,sigma,varphi,eta,agej,Jr,pension,uempbenefit,searcheffortcost,transfer) ReturnFn_d1_z_e_noa1_semiz(d1,d2,d3,a,semiz,z,e,r,w,kappa_j,sigma,varphi,eta,agej,Jr,pension,uempbenefit,searcheffortcost,transfer);
 
 % Experience asset u
 vfoptions.experienceassetu=1;

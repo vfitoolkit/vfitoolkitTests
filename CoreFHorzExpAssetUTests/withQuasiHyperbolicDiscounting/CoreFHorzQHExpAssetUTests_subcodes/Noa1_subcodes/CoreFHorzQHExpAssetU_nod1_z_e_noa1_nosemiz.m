@@ -24,7 +24,7 @@ simoptions.n_e=simoptionsbaseline.n_e;
 simoptions.pi_e=simoptionsbaseline.pi_e;
 simoptions.e_grid=simoptionsbaseline.e_grid;
 
-ReturnFn=@(d2,a,z,e,r,w,kappa_j,sigma,agej,Jr,pension) ReturnFn_nod1_z_e_noa1_nosemiz(d2,a,z,e,r,w,kappa_j,sigma,agej,Jr,pension);
+ReturnFn=@(d2,a,z,e,r,w,kappa_j,sigma,agej,Jr,pension,transfer) ReturnFn_nod1_z_e_noa1_nosemiz(d2,a,z,e,r,w,kappa_j,sigma,agej,Jr,pension,transfer);
 
 % Experience asset u
 vfoptions.experienceassetu=1;
