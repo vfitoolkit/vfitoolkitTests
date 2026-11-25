@@ -25,9 +25,11 @@ AgentDist_initial=StationaryDist_FHorz_Case1(jequaloneDist,AgeWeightParamNames,P
 err=zeros(1,10);
 msg=cell(1,10);
 VFcall=@(vfo,piz,DFn,PP) ValueFnOnUncertainTransPath_FHorz(PricePathU, PP, T, T1, T2, pi_S, 1, V_final, Policy_final, Params, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, piz, DFn, ReturnFn, transpathoptions, vfo);
-vfoE=vfoptions; vfoE.n_semiz=2;
-try; VFcall(vfoE,pi_z,DiscountFactorParamNames,ParamPathU); catch ME; err(1)=contains(ME.message,'semi-exogenous states (vfoptions.n_semiz) are not yet implemented'); end
-msg{1}='ValueFnOnUncertainTransPath_FHorz refuses a semi-exogenous state';
+% A semi-exogenous state USED TO BE REFUSED here (stage F1); it is implemented (part 13), so (1) and (10) now check the
+% refusals that remain for it
+vfoE=vfoptions; vfoE.n_semiz=2; vfoE.localsearch=2; vfoE.nlocalsearch=2;
+try; VFcall(vfoE,pi_z,DiscountFactorParamNames,ParamPathU); catch ME; err(1)=contains(ME.message,'vfoptions.localsearch is not implemented with a semi-exogenous state for uncertain transition paths'); end
+msg{1}='ValueFnOnUncertainTransPath_FHorz refuses local search with a semi-exogenous state';
 vfoE=vfoptions; vfoE.experienceasset=1;
 try; VFcall(vfoE,pi_z,DiscountFactorParamNames,ParamPathU); catch ME; err(2)=contains(ME.message,'experience assets are not yet implemented'); end
 msg{2}='ValueFnOnUncertainTransPath_FHorz refuses an experience asset';
@@ -51,8 +53,8 @@ msg{8}='AgentDistOnUncertainTransPath_FHorz refuses a per-S jequaloneDist missin
 try; AgentDistOnUncertainTransPath_FHorz(AgentDist_initial, zeros(n_a,n_z,3), PricePathU, ParamPathU, PU, AgeWeightParamNames, T, T1, T2, pi_S, 1, n_d,n_a,n_z,N_j,pi_z, Params, transpathoptions, simoptions); catch ME; err(9)=contains(ME.message,'jequaloneDist must be [n_a,n_z] (the same every period), [n_a,n_z,T]'); end
 msg{9}='AgentDistOnUncertainTransPath_FHorz refuses a jequaloneDist of the wrong size';
 simoE=simoptions; simoE.n_semiz=2;
-try; AgentDistOnUncertainTransPath_FHorz(AgentDist_initial, jequaloneDist, PricePathU, ParamPathU, PU, AgeWeightParamNames, T, T1, T2, pi_S, 1, n_d,n_a,n_z,N_j,pi_z, Params, transpathoptions, simoE); catch ME; err(10)=contains(ME.message,'semi-exogenous states (simoptions.n_semiz) are not yet implemented'); end
-msg{10}='AgentDistOnUncertainTransPath_FHorz refuses a semi-exogenous state';
+try; AgentDistOnUncertainTransPath_FHorz(AgentDist_initial, repmat(jequaloneDist,1,1,T), PricePathU, ParamPathU, PU, AgeWeightParamNames, T, T1, T2, pi_S, 1, n_d,n_a,n_z,N_j,pi_z, Params, transpathoptions, simoE); catch ME; err(10)=contains(ME.message,'with a semi-exogenous state jequaloneDist must be [n_a,n_semiz,n_z]'); end
+msg{10}='AgentDistOnUncertainTransPath_FHorz refuses newborns that change over the path with a semi-exogenous state';
 for ee=1:10
     fprintf('Uncertain FHorz refusals: %s, by name, should be one: %i \n',msg{ee},err(ee))
 end

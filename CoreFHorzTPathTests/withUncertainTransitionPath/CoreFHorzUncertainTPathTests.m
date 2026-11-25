@@ -26,9 +26,12 @@
 % doPart(11): a stochastic discount factor, name_tplus1 in DiscountFactorParamNames, given prices and in general eqm (F3)
 % doPart(12): local search on the tree (shooting and Anderson), transpathoptions.fastOLG=2, and the internal reference
 %            option of ValueFnOnTransPath_Case1_FHorz (stage F4)
+% doPart(13): a semi-exogenous state on the tree: identical regimes, a sure switch and local consistency with a
+%            probfindjob that depends on S, general eqm against TransitionPath_Case1_FHorz and on an absorbing tree,
+%            and the refusals that remain with it
 %
 % Parts are independent: the setup and the addpaths sit OUTSIDE the if-blocks.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output
 if ~exist('../TestOutput','dir')
@@ -45,6 +48,7 @@ addpath('../../SharedSubcodes/') % CoreSummary, shared by the Core banks
 addpath('../CoreFHorzTPathTests_Setup/')
 addpath('../CoreFHorzTPath_ReturnFns/')
 addpath('./withUncertainTransitionPath_subcodes/')
+addpath('../CoreFHorzTPath_ReturnFns/Semiz_ReturnFns/') % the semiz models of doPart(13)
 
 % The parent bank's setup: grids, Params, N_j, T, PricePath.r, ParamPath.w
 CoreFHorzTPath_setup
@@ -123,6 +127,12 @@ end
 if doPart(12)==1
     fprintf('\n===== doPart(12): local search and fastOLG=2 on the tree =====\n')
     output=UncertainTPathFHorz_LocalSearch(T,rS,wS,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline);
+end
+
+%% ===== doPart(13): a semi-exogenous state =====
+if doPart(13)==1
+    fprintf('\n===== doPart(13): a semi-exogenous state on the tree =====\n')
+    output=UncertainTPathFHorz_Semiz(T,PricePath,ParamPath,n_d_semiz,n_d2_semiz,n_a,n_z,N_j,d_grid_semiz,d2_grid_semiz,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,vfoptionsbaseline,simoptionsbaseline);
 end
 
 %% One verdict for the whole run

@@ -7,7 +7,7 @@ detailed sections, which cover the FHorz stationary banks, the InfHorz stationar
 general-equilibrium banks and the transition-path banks (FHorz and InfHorz). The calibration,
 estimation and discretization banks have index rows only.
 
-Last updated: 2026-11-06 (the FHorz withUncertainTransitionPath rows and section; 2026-11-05 the InfHorz ones; everything else was surveyed 2026-10-27)
+Last updated: 2026-11-26 (the FHorz withUncertainTransitionPath rows and section, part 13; 2026-11-06 its parts 1-12; 2026-11-05 the InfHorz ones; everything else was surveyed 2026-10-27)
 
 ## Suite index
 
@@ -78,7 +78,7 @@ This is a static count: a check inside a loop runs more than once.
 | | withQuasiHyperbolicDiscounting | 3 | 446 | 32 | all 3, 2026-10-23: 486, 0 | committed |
 | | with_CoreFHorzTPathAlgoTests | 2 | 29 | 2 | both, 2026-10-26: 101, **1** (part 1) | committed |
 | | doParts 12-13 (was CoreFHorzTPathTwoEndoTests) | 2 | 256 | 16 | first run 2026-10-28, again in the full run 2026-10-29: 256, 0 | committed |
-| | withUncertainTransitionPath | 12 | 186 | 0 | all 12, 2026-11-06: 235, 1 (part 12, a missing option default, fixed); part 12 again 2026-11-09: 33, 0 | committed |
+| | withUncertainTransitionPath | 13 | 213 | 0 | all 12, 2026-11-06: 235, 1 (part 12, a missing option default, fixed); part 12 again 2026-11-09: 33, 0; parts 1-12 again 2026-11-13 green; part 13 (semiz) 2026-11-26: 45, 0 | committed |
 | CoreFHorzTPathExpAssetTests | — | 2 | 261 | 16 | 2026-10-23: **dies in doPart(1)**, GPU OOM in `AgentDistOnTransPath_Case1_FHorz` (`repelem` of `a2primeIndexesPath`) | committed |
 | CoreFHorzTPathExpAssetzTests | — | 3 | 173 | 8 | 2026-10-23: **dies in doPart(1)**, the same OOM | committed |
 | CoreFHorzTPathRiskyAssetTests | — | 5 | 422 | 16 | **never run** | **untracked** |
@@ -1531,7 +1531,7 @@ files. *Subcodes* counts the bank's subcode files, excluding cross-tests.
 | └ withQuasiHyperbolicDiscounting | 3 | 8 | 2 | 446 | 32 | **all 3, 2026-10-23: 486, 0** |
 | └ with_CoreFHorzTPathAlgoTests | 2 | 2 | — | 29 | 2 | both, 2026-10-26: 101, **1** (part 1) |
 | └ doParts 12-13 (was CoreFHorzTPathTwoEndoTests, merged 2026-10-28) | 2 | 8 | — | 256 | 16 | **256, 0** (2026-10-29, inside the full run) |
-| └ withUncertainTransitionPath | 12 | 12 | — | 186 | 0 | **all 12, 2026-11-06: 234 of 235** (the one fixed and re-run 2026-11-09: part 12, 33, 0) |
+| └ withUncertainTransitionPath | 13 | 13 | — | 213 | 0 | **all 12, 2026-11-06: 234 of 235** (the one fixed and re-run 2026-11-09: part 12, 33, 0); part 13 2026-11-26: 45, 0 |
 | CoreFHorzTPathExpAssetTests | 2 | 9 | — | 261 | 16 | 2026-10-23: **dies in doPart(1)**, GPU OOM |
 | CoreFHorzTPathExpAssetzTests | 3 | 5 | 2 | 173 | 8 | 2026-10-23: **dies in doPart(1)**, the same OOM |
 | CoreFHorzTPathRiskyAssetTests | 5 | 16 | 5 | 422 | 16 | **never run**: test-first, and the toolkit refuses `riskyasset` on a path; untracked |
@@ -1710,6 +1710,7 @@ parameters that depend on age (N_j-by-T) and on S (`ParamPath.(name).S1, .S2, ..
 | 10 | `_tplus1` and `_tminus1` (in expectation over the children at a branching node), and `transpathoptions.intermediateEqns` |
 | 11 | a stochastic discount factor, `name_tplus1` in `DiscountFactorParamNames`, given prices and in general eqm |
 | 12 | local search (shooting and Anderson, certified by a standard sweep), `transpathoptions.fastOLG=2`, and the internal reference option of `ValueFnOnTransPath_Case1_FHorz` |
+| 13 | a semi-exogenous state: identical regimes (nod1 z fastOLG 1 and 0, d1 z, nod1 noz), a sure switch and local consistency with a `SemiExoStateFn` parameter that depends on S, general eqm against `TransitionPath_Case1_FHorz` and on an absorbing tree, and the refusals that remain (local search, newborns that change over the path) |
 
 The oracles are those of the InfHorz bank, each with a discriminator, plus the FHorz ones: every age of a branching
 node is one step from its children, each child's start is its parent moved on one period with the child's newborns and
@@ -1720,8 +1721,11 @@ fixed, after which part 12 ran green 2026-11-09 (33, 0). Part 12 (stage F4) goes
 in `ValueFnOnTransPath_Case1_FHorz`, which parts of the parent bank call, so the parent bank was re-run in full
 (2787, 0, 2026-11-06) before it was committed.
 
-Not covered (refused by the command): stockvars, permanent types, semiz, experience assets, exoticpreferences, and z
-and e that vary over the path as grids (age-dependent ones are fine).
+Part 13 (semiz) ran green 2026-11-26 (45, 0), after parts 1-12 ran green again with its toolkit changes (2026-11-13).
+
+Not covered (refused by the command): stockvars, permanent types, experience assets, exoticpreferences, z and e that
+vary over the path as grids (age-dependent ones are fine), and with semiz: local search, and newborns that change over
+the path or with S.
 
 ### Guards: combinations that used to give silently wrong answers
 
