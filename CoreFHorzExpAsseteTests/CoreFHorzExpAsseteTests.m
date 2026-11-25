@@ -50,13 +50,13 @@
 %
 % NOTE: fig 24 stays commented out INSIDE part 11 - it out-of-memories on this machine. doPart is for
 % whole tiers; an individual call that cannot run stays commented.
-% This run: parts 12-16 only, the with2A2 tier. Parts 1-11 were all green on the 2026-10-12 run
+% Previous run: parts 12-16 only, the with2A2 tier. Parts 1-11 were all green on the 2026-10-12 run
 % (856 checks, nothing above the 1e-7 identity bar, largest 3.725e-09 in the V~1e7 ULP band) --
 % that run is the l_a2==1 regression guard for the rewritten n_a peel / aprimeFn arity / corner
 % count / a1primeKron construction, so there is no reason to pay for it again. Parts are
 % independent (no part reads another's output and nothing is passed through a .mat), so running
 % this subset is safe.
-doPart=[0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1];
+doPart=ones(1,18); % 2026-11-12: full run, regression for the EVmatmul conversion of ValueFnIter/FHorz/ExperienceAssete/** (every part solves through the converted raws).
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
