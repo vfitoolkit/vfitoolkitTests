@@ -117,7 +117,7 @@
 % each 'V Inf, Policy 1.000e+02' line the V value was dropped while the Policy value still
 % counted. The CoreSummary patch recovered exactly those four.
 %
-% This run: parts 5-6, the OUTSTANDING half of the l_a2==1 regression guard for stage 2. Parts 1-4
+% Previous run: parts 5-6, the OUTSTANDING half of the l_a2==1 regression guard for stage 2. Parts 1-4
 % were confirmed green against the current toolkit state (566 checks 0 failed, 2026-10-15 16:45;
 % all 44 changed toolkit files date from 09:50 that morning and none has been touched since -
 % everything changed on 2026-10-16 was test-bank or CoreSummary, not toolkit). Parts 5-6 under
@@ -127,7 +127,10 @@
 % Part 5 is the tier with TWO standard endogenous assets, i.e. the with-a1 raws at l_a1==2, which
 % are among the 40 files stage 2 touched, so it is the part most worth confirming. fig 24 stays
 % commented out inside part 5 (it out-of-memories on this machine).
-doPart=[0,0,0,0,1,1,0,0,0,1,1];
+% 2026-11-13, regression for the EVmatmul conversion of ValueFnIter/FHorz/ExperienceAssetsemiz/**: TWO runs (see the 2026-10-14 NOTE).
+% Run 1 (2026-11-26, parts 1-4 and 7-11): 1222 checks, 0 failed. Run 2 (2026-11-26, parts 5-6, fresh session, the line below): 327 checks,
+% 1 failed - the known DC2A Policy tie in part 5 (V exactly 0), as on 2026-10-02.
+doPart=[0,0,0,0,1,1,0,0,0,0,0];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
