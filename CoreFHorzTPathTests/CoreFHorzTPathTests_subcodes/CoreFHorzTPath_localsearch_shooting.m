@@ -325,14 +325,8 @@ catch ME
     fired=contains(ME.message,'anderson.type=''I'' is not implemented with vfoptions.localsearch');
 end
 refusalname{end+1}='anderson.type=I'; refusalfired(end+1)=fired;
-% a semi-exogenous state
-vfoptionsE=vfoptionsL; vfoptionsE.n_semiz=2; fired=0;
-try
-    TransitionPath_Case1_FHorz(PricePathBumped, ParamPathGE, T, V_finalGE, AgentDist_initialGE, jequaloneDist, n_d, n_a, n_z, N_j, d_grid,a_grid,z_grid, pi_z, ReturnFn, FnsToEvaluateGE, GeneralEqmEqnsGE, ParamsGE, DiscountFactorParamNames, AgeWeightParamNames, transpathoptionsS, simoptions, vfoptionsE);
-catch ME
-    fired=contains(ME.message,'not implemented with a semi-exogenous state');
-end
-refusalname{end+1}='semiz'; refusalfired(end+1)=fired;
+% (a semi-exogenous state was refused here until 2026-11-07; local search with semiz is now implemented, and is
+% tested by doPart(16) and doPart(17), as two endogenous states are by doPart(18) and doPart(19))
 % an experience asset (Step1's ExpAsset branch bypasses the dispatcher)
 vfoptionsE=vfoptionsL; vfoptionsE.experienceasset=1; fired=0;
 try

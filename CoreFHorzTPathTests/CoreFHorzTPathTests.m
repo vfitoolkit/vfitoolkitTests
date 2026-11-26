@@ -25,10 +25,14 @@
 % doPart(9): localsearch, the local-search value fn step, both layouts, z/noz/e/noz_e, DC seeds (no figures, no general eqm)
 % doPart(10): localsearch inside a general eqm transition path: shooting and Anderson, both layouts, DC, e, noz (no figures)
 % doPart(11): shocks that vary by age, and four raw fixes (no figures)
-% doPart(12): two endogenous states, without e (figs 17-20; was CoreFHorzTPathTwoEndoTests)
-% doPart(13): two endogenous states, with e (figs 21-24; was CoreFHorzTPathTwoEndoTests)
+% doPart(12): two endogenous states, without e (figs 17-20)
+% doPart(13): two endogenous states, with e (figs 21-24)
 % doPart(14): transpathoptions.fastOLG=2 (fastOLG for the local search sweeps, slowOLG for the full ones) (no figures)
 % doPart(15): constraints on the prices (constrainpositive, constrain0to1, constrainAtoB): shooting, Anderson, quasi-Newton (every Jacobianmethod) (no figures; with permanent types it is CoreFHorzTPathPTypeTests doPart(15))
+% doPart(16): localsearch with a semi-exogenous state, the value fn step (no figures)
+% doPart(17): localsearch with a semi-exogenous state inside a general eqm transition path: shooting, Anderson, fastOLG=2 (no figures)
+% doPart(18): localsearch with two endogenous states, the value fn step (no figures)
+% doPart(19): localsearch with two endogenous states inside a general eqm transition path: shooting, Anderson, fastOLG=2 (no figures)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -37,7 +41,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -363,6 +367,37 @@ if doPart(15)==1
     % CoreFHorzTPathPTypeTests doPart(15). See the header of the subcode.
     output=CoreFHorzTPath_constraints(T,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline);
 end % doPart(15): constraints on the prices
+
+%% ===== doPart(16): localsearch with a semi-exogenous state, the value fn step =====
+if doPart(16)==1
+    fprintf('\n===== doPart(16): localsearch with a semi-exogenous state, the value fn step =====\n')
+    % The semi-exogenous mirror of doPart(9): the reference is conditional on (d1,d2). See the header of the subcode.
+    addpath('./CoreFHorzTPath_ReturnFns/Semiz_ReturnFns/') % the semiz models; also added inside doPart(3), but parts are independent
+    output=CoreFHorzTPath_localsearch_semiz(T,n_d,n_a,n_z,n_e,N_j,d_grid,a_grid,z_grid,pi_z,e_grid,pi_e,Params,n_d_semiz,d_grid_semiz,n_d2_semiz,d2_grid_semiz,vfoptionsbaseline);
+end % doPart(16): localsearch with a semi-exogenous state, the value fn step
+
+%% ===== doPart(17): localsearch with a semi-exogenous state inside a general eqm transition path =====
+if doPart(17)==1
+    fprintf('\n===== doPart(17): localsearch with a semi-exogenous state inside a general eqm transition path =====\n')
+    % The semi-exogenous mirror of doPart(10), with fastOLG=2 rows as in doPart(14). See the header of the subcode.
+    addpath('./CoreFHorzTPath_ReturnFns/Semiz_ReturnFns/') % the semiz models; also added inside doPart(3), but parts are independent
+    output=CoreFHorzTPath_localsearch_semiz_shooting(T,n_d,n_a,n_z,n_e,N_j,d_grid,a_grid,z_grid,pi_z,e_grid,pi_e,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,n_d_semiz,d_grid_semiz,n_d2_semiz,d2_grid_semiz,vfoptionsbaseline);
+end % doPart(17): localsearch with a semi-exogenous state inside a general eqm transition path
+
+%% ===== doPart(18): localsearch with two endogenous states, the value fn step =====
+if doPart(18)==1
+    fprintf('\n===== doPart(18): localsearch with two endogenous states, the value fn step =====\n')
+    % The two-endogenous-state mirror of doPart(9): the window is over a1, conditional on (a2prime,a2) as GI2A
+    % conditions its first layer. The _2A grids and parameters of doParts 12-13. See the header of the subcode.
+    output=CoreFHorzTPath_localsearch_2A(T,n_d,n_a_2A,n_z,n_e,N_j,d_grid,a_grid_2A,z_grid,pi_z,e_grid,pi_e,Params_2A);
+end % doPart(18): localsearch with two endogenous states, the value fn step
+
+%% ===== doPart(19): localsearch with two endogenous states inside a general eqm transition path =====
+if doPart(19)==1
+    fprintf('\n===== doPart(19): localsearch with two endogenous states inside a general eqm transition path =====\n')
+    % The two-endogenous-state mirror of doPart(10), with a fastOLG=2 row as in doPart(14). See the header of the subcode.
+    output=CoreFHorzTPath_localsearch_2A_shooting(T,n_d,n_a_2A,n_z,n_e,N_j,d_grid,a_grid_2A,z_grid,pi_z,e_grid,pi_e,Params_2A,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline);
+end % doPart(19): localsearch with two endogenous states inside a general eqm transition path
 
 %% Done! Damn that was a lot of tests. Glad that is over.
 
