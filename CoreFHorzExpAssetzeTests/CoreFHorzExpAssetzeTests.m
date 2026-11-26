@@ -48,12 +48,15 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-% This run: parts 12-16 only, the with2A2 tier. Parts 1-10 were all green on the 2026-10-02 run
+% Previous run: parts 12-16 only, the with2A2 tier. Parts 1-10 were all green on the 2026-10-02 run
 % (which is the l_a2==1 regression guard for the rewritten peel / aprimeFn arity / corner dispatch),
 % so there is no reason to pay for them again. Part 11 stays off: fig 12 OOMs on this GPU in
 % CreateReturnFnMatrix_ExpAsset_Disc_e. Parts are independent (no part reads another's output and
 % nothing is passed through a .mat), so running this subset is safe.
-doPart=[0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1];
+%
+% NOTE: fig 12 stays commented out INSIDE part 11 - it out-of-memories on this machine. doPart is for
+% whole tiers; an individual call that cannot run stays commented.
+doPart=ones(1,18); % 2026-11-13: full run, regression for the EVmatmul conversion of ValueFnIter/FHorz/ExperienceAssetze/** (fig 12 stays commented inside part 11, so part 11 runs fig 11 only).
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -290,8 +293,9 @@ if doPart(11)==1
 
     % I CANNOT RUN THIS AS IT JUST OUT-OF-MEMORY ERRORS
     figure_c=12;
-    output=CoreFHorzExpAssetze_d1_z_e_semiz_with2A1(n_d_withd1semiz,n_a_2A1,n_a_2A1_notsobig,n_z,N_j,d_grid_withd1semiz,a_grid_2A1,a_grid_2A1_notsobig,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
-    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzExpAssetzeTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+    % I CANNOT RUN THIS AS IT JUST OUT-OF-MEMORY ERRORS
+    % output=CoreFHorzExpAssetze_d1_z_e_semiz_with2A1(n_d_withd1semiz,n_a_2A1,n_a_2A1_notsobig,n_z,N_j,d_grid_withd1semiz,a_grid_2A1,a_grid_2A1_notsobig,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    % exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzExpAssetzeTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
     % I CANNOT RUN THIS AS IT JUST OUT-OF-MEMORY ERRORS
 end % doPart(11): With TWO standard endogenous figs 11-12
 
