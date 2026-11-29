@@ -47,7 +47,7 @@ fprintf('   message: %s \n',msg)
 ok=0; msg='';
 try
     vf=vfoptionsbaseline; vf.endogenousexit=2;
-    vf.ReturnToExitFn=@(d,aprime,a,z,tau,minexit) ReturnToExitFn_EE_daprime(d,aprime,a,z,tau,minexit);
+    vf.ReturnToExitFn=@(aprime,a,z,tau,minexit) ReturnToExitFn_EE_aprime(aprime,a,z,tau,minexit);
     % but no vf.exitprobabilities
     Vt=ValueFnIter_InfHorz(0,n_a,n_z,[],a_grid,z_grid,pi_z,ReturnFn,Params,DiscountFactorParamNames,[],vf); %#ok<NASGU>
 catch ME
@@ -128,10 +128,13 @@ end
 % Expected to misbehave: the parallel==0 and parallel==1 branches of
 % ValueFnIter_InfHorz_EndogExit2 are commented out, so VKron is never assigned and the failure
 % is an 'undefined variable' rather than a clean 'not implemented'.
+% There is no d in this model (n_d=0), so the exit2 ReturnToExitFn is (aprime,a,z,...). It used to
+% have a leading d, which made EndogExit2 read z as a parameter; now that a missing parameter is
+% an error, that would have replaced the failure this probe is recording.
 ok=0; msg='';
 try
     vf=vfoptionsbaseline; vf.parallel=0; vf.endogenousexit=2;
-    vf.ReturnToExitFn=@(d,aprime,a,z,tau,minexit) ReturnToExitFn_EE_daprime(d,aprime,a,z,tau,minexit);
+    vf.ReturnToExitFn=@(aprime,a,z,tau,minexit) ReturnToExitFn_EE_aprime(aprime,a,z,tau,minexit);
     vf.exitprobabilities={'exitprob_endog','exitprob_exog'};
     vf.endogenousexitcontinuationcost={'continuationcost'};
     Vt=ValueFnIter_InfHorz(0,n_a,n_z,[],a_grid,z_grid,pi_z,ReturnFn,Params,DiscountFactorParamNames,[],vf); %#ok<NASGU>
