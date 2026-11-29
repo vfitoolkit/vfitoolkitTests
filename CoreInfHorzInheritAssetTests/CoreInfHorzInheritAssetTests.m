@@ -14,6 +14,8 @@
 %          (no figure) shape guards: the eight unsupported combinations must still error
 %   (no figure) EvalFnOnAgentDist_AutoCorrTransProbs_InfHorz: de-risked vs plain, an estate-tax
 %          aprimeFn vs a brute-force dense 1- and 5-period transition, and its refusals
+%   (no figure) EvalFnOnAgentDist_CrossSectionCovarCorr_InfHorz and _ProbDensityFn_InfHorz: de-risked
+%          vs plain, and an estate-tax aprimeFn vs the same statistics computed by hand
 %
 % NOT tested here, because the toolkit does not have it:
 %   - divide-and-conquer: not usable for InfHorz at all
@@ -41,6 +43,7 @@
 % doPart(2): cross-test vs plain one-asset model (fig 2)
 % doPart(3): shape guards
 % doPart(4): AutoCorrTransProbs (no figure)
+% doPart(5): CrossSectionCovarCorr and ProbDensityFn (no figure)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -49,7 +52,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1];
+doPart=[1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -101,6 +104,13 @@ if doPart(4)==1
     %% AutoCorrTransProbs with an inheritance asset (no figure)
     output=CoreInfHorzInheritAsset_AutoCorrTransProbs(n_d,n_a,n_z,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,vfoptionsbaseline,simoptionsbaseline);
 end % doPart(4): AutoCorrTransProbs
+
+%% ===== doPart(5): CrossSectionCovarCorr and ProbDensityFn =====
+if doPart(5)==1
+    fprintf('\n===== doPart(5): CrossSectionCovarCorr and ProbDensityFn =====\n')
+    %% CrossSectionCovarCorr and ProbDensityFn with an inheritance asset (no figure)
+    output=CoreInfHorzInheritAsset_CrossSectionProbDensity(n_d,n_a,n_z,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,vfoptionsbaseline,simoptionsbaseline);
+end % doPart(5): CrossSectionCovarCorr and ProbDensityFn
 
 %% One verdict for the whole run
 % The bank prints a lot of checks; this reads the diary back and says plainly whether the run

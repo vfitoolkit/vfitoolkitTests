@@ -65,7 +65,7 @@ How to read the *latest evidence* column:
 | | withEntryExit | 3 (2 on) | parts 2–3, 2026-10-12: 18, **3 (part 2, GE entry/exit, fig 5)** | committed |
 | | withEpsteinZinPreferences | 8 | all 8, 2026-10-28: 568, 0 | committed |
 | CoreInfHorzPTypeTests | — | 15 | parts 12, 14, 15, 2026-10-12: 118, 0 | committed |
-| CoreInfHorzInheritAssetTests | — | 4 | all 4, 2026-11-30: 139, 0 | committed |
+| CoreInfHorzInheritAssetTests | — | 5 | parts 1–4, 2026-11-30: 139, 0; part 5, 2026-11-30: 82, 0 | committed |
 
 ### Transition paths (FHorz and InfHorz)
 
@@ -1249,7 +1249,7 @@ in "Other". In this section *variants* and *cross-tests* count distinct subcodes
 | └ withEntryExit | 3 (part 1 off) | 2 | 1 (guards) | — | 77 | parts 2–3 2026-10-12: 18, **3** |
 | └ withEpsteinZinPreferences | 8 | 4 + oracle | 5 | — | 225 | all 8 2026-10-28: 568, 0 |
 | CoreInfHorzPTypeTests | 15 | — | — | 15 part subcodes | 84 | all 14 original parts GPU-green 2026-10-07; parts 12, 14, 15 2026-10-27: 118, 0 |
-| CoreInfHorzInheritAssetTests | 4 | 1 | 2 | 1 stats part | 139 | all 4 2026-11-30: 139, 0 |
+| CoreInfHorzInheritAssetTests | 5 | 1 | 2 | 2 stats parts | 221 | parts 1–4 2026-11-30: 139, 0; part 5 2026-11-30: 82, 0 |
 
 ### CoreInfHorzTests: tiers
 
@@ -1366,6 +1366,9 @@ riskier process than the parent's (innovation std 0.2) so that risk aversion mov
   conditional restriction), an estate-tax aprimeFn against a brute-force dense transition under
   the stationary and a uniform distribution, with a discriminator (a' separated from z' must
   differ), and the n_e/n_semiz/gridinterplayer refusals.
+  Part 5 (GPU-green 2026-11-30, 82 checks) covers EvalFnOnAgentDist_CrossSectionCovarCorr_InfHorz and
+  EvalFnOnAgentDist_ProbDensityFn_InfHorz: de-risked vs plain (with a conditional restriction), and
+  the estate-tax model vs the same statistics by hand, under the stationary and a uniform distribution.
 
 ### CoreInfHorzPTypeTests
 
