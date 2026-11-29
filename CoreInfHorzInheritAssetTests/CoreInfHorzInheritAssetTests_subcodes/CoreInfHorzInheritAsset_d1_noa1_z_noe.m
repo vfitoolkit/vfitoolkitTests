@@ -55,9 +55,9 @@ fprintf('a2primeProbs: %i exactly 0, %i exactly 1 (of %i). Both should be non-ze
 % all), so the bank does the recomputation itself. This is the strongest check in the file: it
 % reads BOTH channels of Policy, so it catches a wrong d1 as well as a wrong d2, and it rebuilds
 % the continuation from CreateInheritanceAssetFnMatrix rather than trusting the solver's own.
-ReturnFnParamsVec=CreateVectorFromParams(Params,{'r','w','sigma','eta','varphi'});
+ReturnFnParamsCell=CreateCellFromParams(Params,{'r','w','sigma','eta','varphi'});
 d_gridvals=CreateGridvals(n_d,gpuArray(d_grid),1);
-ReturnMatrix=CreateReturnFnMatrix_Case2_Disc(ReturnFn, n_d, n_a, n_z, d_gridvals, gpuArray(a_grid), z_gridvals, ReturnFnParamsVec);
+ReturnMatrix=CreateReturnFnMatrix_Case2_Disc(ReturnFn, n_d, n_a, n_z, d_gridvals, gpuArray(a_grid), z_gridvals, ReturnFnParamsCell);
 ReturnMatrix=gather(reshape(ReturnMatrix,[N_d1,N_d2,N_a,N_z]));
 
 % The continuation, built the same way the raw builds it (including the zero-weight guard)

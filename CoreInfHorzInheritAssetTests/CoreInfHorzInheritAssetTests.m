@@ -12,6 +12,8 @@
 %   fig 1  the supported tier, plus an independent recomputation of V from Policy
 %   fig 2  cross-test: a de-risked inheritance asset must equal a plain one-asset model
 %          (no figure) shape guards: the eight unsupported combinations must still error
+%   (no figure) EvalFnOnAgentDist_AutoCorrTransProbs_InfHorz: de-risked vs plain, an estate-tax
+%          aprimeFn vs a brute-force dense 1- and 5-period transition, and its refusals
 %
 % NOT tested here, because the toolkit does not have it:
 %   - divide-and-conquer: not usable for InfHorz at all
@@ -38,6 +40,7 @@
 % doPart(1): supported tier: d1 noa1 z noe (fig 1)
 % doPart(2): cross-test vs plain one-asset model (fig 2)
 % doPart(3): shape guards
+% doPart(4): AutoCorrTransProbs (no figure)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -46,7 +49,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1];
+doPart=[1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -91,6 +94,13 @@ if doPart(3)==1
     %% Shape guards (no figure)
     output=CoreInfHorzInheritAsset_CrossTests_guards(n_d,n_a,n_z,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,vfoptionsbaseline);
 end % doPart(3): shape guards
+
+%% ===== doPart(4): AutoCorrTransProbs =====
+if doPart(4)==1
+    fprintf('\n===== doPart(4): AutoCorrTransProbs =====\n')
+    %% AutoCorrTransProbs with an inheritance asset (no figure)
+    output=CoreInfHorzInheritAsset_AutoCorrTransProbs(n_d,n_a,n_z,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,vfoptionsbaseline,simoptionsbaseline);
+end % doPart(4): AutoCorrTransProbs
 
 %% One verdict for the whole run
 % The bank prints a lot of checks; this reads the diary back and says plainly whether the run
