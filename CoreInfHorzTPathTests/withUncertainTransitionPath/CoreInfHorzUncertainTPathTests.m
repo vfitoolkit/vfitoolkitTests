@@ -27,9 +27,12 @@
 % doPart(9): _tplus1 and _tminus1 on the tree: at a branching node a condition that uses _tplus1 holds in expectation
 % doPart(10): a stochastic discount factor, name_tplus1 in DiscountFactorParamNames, read at the child
 % doPart(11): local search (shooting and Anderson) and intermediate eqns on the tree
+% doPart(12): a semi-exogenous state on the tree: identical regimes (nod1 z, d1 z, nod1 noz, GI), a sure switch and
+%            local consistency with a probfindjob that depends on S, general eqm against TransitionPath_InfHorz and on an
+%            absorbing tree, and the refusals that remain with it
 %
 % Parts are independent: the setup and the addpaths sit OUTSIDE the if-blocks.
-doPart=[1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output
 if ~exist('../TestOutput','dir')
@@ -120,6 +123,12 @@ end
 if doPart(11)==1
     fprintf('\n===== doPart(11): local search and intermediate eqns on the tree =====\n')
     output=UncertainTPath_LSIntEqns(T,n_a_GE,n_z,a_grid_GE,z_grid,pi_z,Params,DiscountFactorParamNames,transpathoptionsbaseline);
+end
+
+%% ===== doPart(12): a semi-exogenous state =====
+if doPart(12)==1
+    fprintf('\n===== doPart(12): a semi-exogenous state on the tree =====\n')
+    output=UncertainTPath_Semiz(T,PricePath,ParamPath,n_d_semiz,n_d2_semiz,n_a,n_a_GE,n_z,d_grid_semiz,d2_grid_semiz,a_grid,a_grid_GE,z_grid,pi_z,Params,DiscountFactorParamNames,transpathoptionsbaseline,vfoptionsbaseline_semiz,simoptionsbaseline_semiz);
 end
 
 %% One verdict for the whole run

@@ -7,7 +7,7 @@ detailed sections, which cover the FHorz stationary banks, the InfHorz stationar
 general-equilibrium banks and the transition-path banks (FHorz and InfHorz). The calibration,
 estimation and discretization banks have index rows only.
 
-Last updated: 2026-11-26 (the FHorz withUncertainTransitionPath rows and section, part 13; 2026-11-06 its parts 1-12; 2026-11-05 the InfHorz ones; everything else was surveyed 2026-10-27)
+Last updated: 2026-12-02 (the InfHorz withUncertainTransitionPath rows and section, part 12; 2026-11-26 the FHorz ones, part 13; 2026-11-06 its parts 1-12; 2026-11-05 the InfHorz ones; everything else was surveyed 2026-10-27)
 
 ## Suite index
 
@@ -86,7 +86,7 @@ This is a static count: a check inside a loop runs more than once.
 | | with_CoreFHorzTPathPTypeAlgoTests | 3 | 30 | 2 | all 3, 2026-10-27: 84, 0 | committed |
 | CoreInfHorzTPathTests | — | 6 (5 on) | 737 | 97 | parts 4–5, 2026-10-13: 117, 0 | committed |
 | | with_CoreInfHorzTPathAlgoTests | 2 | 57 | 5 | both, 2026-10-06: 96, **12** (part 1) | driver modified |
-| | withUncertainTransitionPath | 11 | 194 | 0 | all 11, 2026-11-05: 261, 0 | committed |
+| | withUncertainTransitionPath | 12 | 221 | 0 | all 11, 2026-11-05: 261, 0; all 12 (part 12 semiz) 2026-12-02: 305, 0 | committed |
 | **total** | | | **3667** | **235** | | |
 
 ### Calibration and estimation
@@ -1547,7 +1547,7 @@ files. *Subcodes* counts the bank's subcode files, excluding cross-tests.
 | └ with_CoreFHorzTPathPTypeAlgoTests | 3 | 3 | — | 30 | 2 | **all 3, 2026-10-27: 84, 0** |
 | CoreInfHorzTPathTests | 6 (part 3 off) | 14 | — | 737 | 97 | parts 4–5, 2026-10-13: 117, 0 |
 | └ with_CoreInfHorzTPathAlgoTests | 2 | 7 | 1 | 57 | 5 | both, 2026-10-06: 96, **12** (part 1) |
-| └ withUncertainTransitionPath | 11 | 11 | — | 194 | 0 | **all 11, 2026-11-05: 261, 0** |
+| └ withUncertainTransitionPath | 12 | 12 | — | 221 | 0 | **all 12, 2026-12-02: 305, 0** |
 | **total** | | | | **3667** | **235** | |
 
 Four of the eleven have a clean, complete latest run: the main FHorz bank, its QH mirror,
@@ -1683,6 +1683,7 @@ and subcodes, and reuses the parent bank's setup and return functions.
 | 9 | `_tplus1` and `_tminus1`: at a branching node a condition that uses `_tplus1` holds in expectation over the children |
 | 10 | a stochastic discount factor, `name_tplus1` in `DiscountFactorParamNames`, read at the child |
 | 11 | local search (shooting and Anderson, certified by a standard sweep) and `transpathoptions.intermediateEqns` |
+| 12 | a semi-exogenous state: identical regimes (nod1 z, d1 z, nod1 noz, nod1 z GI), a sure switch and local consistency with a `SemiExoStateFn` parameter that depends on S, general eqm (GI) against `TransitionPath_InfHorz` and on an absorbing tree, and the refusals that remain (local search) |
 
 The strongest oracles are the identities. A single history is `ValueFnOnTransPath_InfHorz` / `TransitionPath_InfHorz`.
 Identical regimes give the deterministic path. Every node is one step from its children, rebuilt by hand. Each of
@@ -1693,8 +1694,11 @@ All 11 parts ran green 2026-11-05 (261, 0). Part 11 goes with toolkit changes th
 reference-path option in `ValueFnOnTransPath_InfHorz`, which nearly every part of the parent bank calls, so the
 parent bank was re-run in full (3105, 0, 2026-11-05) before they were committed.
 
-Not covered (refused by the command): stockvars, permanent types, z and e that vary over the path as grids, semiz with
-local search. The FHorz version is CoreFHorzTPathTests / withUncertainTransitionPath, below.
+Part 12 (semiz) ran green 2026-12-02 (44, 0), with parts 1-11 again (305, 0 in all). Before it, semiz on the InfHorz tree was neither refused nor
+tested.
+
+Not covered (refused by the command): stockvars, permanent types, z and e that vary over the path as grids, and
+local search with semiz. The FHorz version is CoreFHorzTPathTests / withUncertainTransitionPath, below.
 
 ### CoreFHorzTPathTests / withUncertainTransitionPath
 
