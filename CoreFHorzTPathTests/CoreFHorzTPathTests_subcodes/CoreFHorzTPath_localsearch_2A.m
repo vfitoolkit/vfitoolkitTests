@@ -5,9 +5,9 @@ function output=CoreFHorzTPath_localsearch_2A(T,n_d,n_a,n_z,n_e,N_j,d_grid,a_gri
 %   layout:   slowOLG (transpathoptions.fastOLG=0) and fastOLG (=1)
 %   shocks:   z, no z, z and e, e without z
 %   corner:   without/with d, without/with the grid interpolation layer (GI2A)
-% 2 x 4 x 4 = 32 cases. The model is the one of doParts 12-13 (ReturnFn2A_*, the _2A grids and parameters of
+% 2 x 4 x 4 = 32 cases. The model is the one of doParts 13-14 (ReturnFn2A_*, the _2A grids and parameters of
 % CoreFHorzTPathTwoEndo_setup), which the driver passes in as n_a, a_grid and Params. The general eqm path is
-% doPart(19).
+% doPart(20).
 % The grids are built by ExogShockSetup_FHorz_TPath, exactly as TransitionPath_Case1_FHorz builds them,
 % so each dispatcher sees the shapes it sees on a real path; V is shaped as that command shapes V_final.
 %

@@ -326,7 +326,7 @@ catch ME
 end
 refusalname{end+1}='anderson.type=I'; refusalfired(end+1)=fired;
 % (a semi-exogenous state was refused here until 2026-11-07; local search with semiz is now implemented, and is
-% tested by doPart(16) and doPart(17), as two endogenous states are by doPart(18) and doPart(19))
+% tested by doPart(17) and doPart(18), as two endogenous states are by doPart(19) and doPart(20))
 % an experience asset (Step1's ExpAsset branch bypasses the dispatcher)
 vfoptionsE=vfoptionsL; vfoptionsE.experienceasset=1; fired=0;
 try

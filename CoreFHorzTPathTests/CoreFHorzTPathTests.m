@@ -25,14 +25,15 @@
 % doPart(9): localsearch, the local-search value fn step, both layouts, z/noz/e/noz_e, DC seeds (no figures, no general eqm)
 % doPart(10): localsearch inside a general eqm transition path: shooting and Anderson, both layouts, DC, e, noz (no figures)
 % doPart(11): shocks that vary by age, and four raw fixes (no figures)
-% doPart(12): two endogenous states, without e (figs 17-20)
-% doPart(13): two endogenous states, with e (figs 21-24)
-% doPart(14): transpathoptions.fastOLG=2 (fastOLG for the local search sweeps, slowOLG for the full ones) (no figures)
-% doPart(15): constraints on the prices (constrainpositive, constrain0to1, constrainAtoB): shooting, Anderson, quasi-Newton (every Jacobianmethod) (no figures; with permanent types it is CoreFHorzTPathPTypeTests doPart(15))
-% doPart(16): localsearch with a semi-exogenous state, the value fn step (no figures)
-% doPart(17): localsearch with a semi-exogenous state inside a general eqm transition path: shooting, Anderson, fastOLG=2 (no figures)
-% doPart(18): localsearch with two endogenous states, the value fn step (no figures)
-% doPart(19): localsearch with two endogenous states inside a general eqm transition path: shooting, Anderson, fastOLG=2 (no figures)
+% doPart(12): transpathoptions.GE_by_age (N_j-by-T prices), age weights on the PricePath, and transpathoptions.CustomModelStats (no figures)
+% doPart(13): two endogenous states, without e (figs 17-20)
+% doPart(14): two endogenous states, with e (figs 21-24)
+% doPart(15): transpathoptions.fastOLG=2 (fastOLG for the local search sweeps, slowOLG for the full ones) (no figures)
+% doPart(16): constraints on the prices (constrainpositive, constrain0to1, constrainAtoB): shooting, Anderson, quasi-Newton (every Jacobianmethod) (no figures; with permanent types it is CoreFHorzTPathPTypeTests doPart(15))
+% doPart(17): localsearch with a semi-exogenous state, the value fn step (no figures)
+% doPart(18): localsearch with a semi-exogenous state inside a general eqm transition path: shooting, Anderson, fastOLG=2 (no figures)
+% doPart(19): localsearch with two endogenous states, the value fn step (no figures)
+% doPart(20): localsearch with two endogenous states inside a general eqm transition path: shooting, Anderson, fastOLG=2 (no figures)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -41,7 +42,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -59,7 +60,7 @@ addpath('./CoreFHorzTPathTests_subcodes/')
 addpath('./CoreFHorzTPathTests_Setup/')
 addpath('./CoreFHorzTPath_ReturnFns/')
 addpath('./CoreFHorzTPathTests_subcodes/CrossTests/')
-% The two endogenous state parts, doPart(12)-(13). Their ReturnFns are ReturnFn2A_*: the same model names as
+% The two endogenous state parts, doPart(13)-(14). Their ReturnFns are ReturnFn2A_*: the same model names as
 % the one-asset ReturnFns, with two-asset signatures, so they cannot share a name on the path.
 addpath('./CoreFHorzTPathTests_subcodes/TwoEndo_subcodes/')
 addpath('./CoreFHorzTPath_ReturnFns/TwoEndo_ReturnFns/')
@@ -295,9 +296,20 @@ if doPart(11)==1
     output=CoreFHorzTPath_agedependent_rawfixes(T,PricePath,ParamPath,n_d,n_a,n_z,n_e,N_j,d_grid,a_grid,z_grid,pi_z,e_grid,pi_e,Params,DiscountFactorParamNames,vfoptionsbaseline);
 end % doPart(11): shocks that vary by age, and four raw fixes
 
-%% ===== doPart(12): two endogenous states, without e (figs 17-20) =====
+%% ===== doPart(12): GE_by_age, age weights on the PricePath, and CustomModelStats =====
 if doPart(12)==1
-    fprintf('\n===== doPart(12): two endogenous states, without e (figs 17-20) =====\n')
+    fprintf('\n===== doPart(12): GE_by_age, age weights on the PricePath, and CustomModelStats =====\n')
+    %% transpathoptions.GE_by_age (a general eqm eqn paired with an N_j-by-T price), the age weights as a price, and
+    % transpathoptions.CustomModelStats (with CustomModelStatsNames for _tminus1): evaluated against exact oracles, a cohort
+    % recursion and a population with fertility solved by shooting and Anderson against their closed forms, and the
+    % refusals as sets. On the z, no z, z and e, and semiz models. See the header of the subcode.
+    addpath('./CoreFHorzTPath_ReturnFns/Semiz_ReturnFns/') % the semiz model; also added inside doPart(3), but parts are independent
+    output=CoreFHorzTPath_GEbyage_CustomModelStats(T,PricePath,ParamPath,n_a,n_z,N_j,a_grid,z_grid,pi_z,n_d2_semiz,d2_grid_semiz,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,vfoptionsbaseline,simoptionsbaseline);
+end % doPart(12): GE_by_age, age weights on the PricePath, and CustomModelStats
+
+%% ===== doPart(13): two endogenous states, without e (figs 17-20) =====
+if doPart(13)==1
+    fprintf('\n===== doPart(13): two endogenous states, without e (figs 17-20) =====\n')
     %% Two endogenous states (a1 continuous, a2 on four points), so the DC2A and GI2A code paths. These were
     % CoreFHorzTPathTwoEndoTests until 2026-10-28; their grids and parameters are the _2A ones from
     % CoreFHorzTPathTwoEndo_setup. No semiz yet.
@@ -320,12 +332,12 @@ if doPart(12)==1
     figure_c=20;
     output=CoreFHorzTPathTwoEndo_d_z_noe_nosemiz(T,PricePath,ParamPath,n_d,n_a_2A,n_a_big_2A,n_z,N_j,d_grid,a_grid_2A,a_grid_big_2A,z_grid,pi_z,Params_2A,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,vfoptionsbaseline,simoptionsbaseline,figure_c);
     exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTPathTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
-end % doPart(12): two endogenous states, without e (figs 17-20)
+end % doPart(13): two endogenous states, without e (figs 17-20)
 
-%% ===== doPart(13): two endogenous states, with e (figs 21-24) =====
-if doPart(13)==1
-    fprintf('\n===== doPart(13): two endogenous states, with e (figs 21-24) =====\n')
-    %% As doPart(12), with an e variable. A part of its own because the with d, z and e model is the one
+%% ===== doPart(14): two endogenous states, with e (figs 21-24) =====
+if doPart(14)==1
+    fprintf('\n===== doPart(14): two endogenous states, with e (figs 21-24) =====\n')
+    %% As doPart(13), with an e variable. A part of its own because the with d, z and e model is the one
     % most likely to run out of memory (it uses the middle-sized a1 grid for that reason), so it can be
     % rerun on its own.
     %% without d, without z, with e, without semiz
@@ -347,57 +359,57 @@ if doPart(13)==1
     figure_c=24;
     output=CoreFHorzTPathTwoEndo_d_z_e_nosemiz(T,PricePath,ParamPath,n_d,n_a_2A,n_a_notsobig_2A,n_z,N_j,d_grid,a_grid_2A,a_grid_notsobig_2A,z_grid,pi_z,Params_2A,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,vfoptionsbaseline,simoptionsbaseline,figure_c);
     exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTPathTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
-end % doPart(13): two endogenous states, with e (figs 21-24)
+end % doPart(14): two endogenous states, with e (figs 21-24)
 
-%% ===== doPart(14): transpathoptions.fastOLG=2 =====
-if doPart(14)==1
-    fprintf('\n===== doPart(14): transpathoptions.fastOLG=2 =====\n')
+%% ===== doPart(15): transpathoptions.fastOLG=2 =====
+if doPart(15)==1
+    fprintf('\n===== doPart(15): transpathoptions.fastOLG=2 =====\n')
     %% The doPart(10) firm model, solved with local search by fastOLG=1 and by fastOLG=2 (fastOLG for the local
     % search sweeps, slowOLG for the full sweeps): the same answer exactly, and the full sweeps were solved age
     % by age; then ValueFnOnTransPath with fastOLG=2, and the refusals as a set. See the header of the subcode.
     output=CoreFHorzTPath_fastOLG2(T,n_d,n_a,n_z,n_e,N_j,d_grid,a_grid,z_grid,pi_z,e_grid,pi_e,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline);
-end % doPart(14): transpathoptions.fastOLG=2
+end % doPart(15): transpathoptions.fastOLG=2
 
-%% ===== doPart(15): constraints on the prices =====
-if doPart(15)==1
-    fprintf('\n===== doPart(15): constraints on the prices =====\n')
+%% ===== doPart(16): constraints on the prices =====
+if doPart(16)==1
+    fprintf('\n===== doPart(16): constraints on the prices =====\n')
     %% transpathoptions.constrainpositive, constrain0to1 and constrainAtoB: a fraction-to-the-boundary rule on each
     % update. Never-binding bounds bit-identical, one binding update against the rule by hand, refusals as a set,
     % for shooting, Anderson (Type-II, Type-I, with local search) and quasi-Newton (every Jacobianmethod). Permanent types are in
     % CoreFHorzTPathPTypeTests doPart(15). See the header of the subcode.
     output=CoreFHorzTPath_constraints(T,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline);
-end % doPart(15): constraints on the prices
+end % doPart(16): constraints on the prices
 
-%% ===== doPart(16): localsearch with a semi-exogenous state, the value fn step =====
-if doPart(16)==1
-    fprintf('\n===== doPart(16): localsearch with a semi-exogenous state, the value fn step =====\n')
+%% ===== doPart(17): localsearch with a semi-exogenous state, the value fn step =====
+if doPart(17)==1
+    fprintf('\n===== doPart(17): localsearch with a semi-exogenous state, the value fn step =====\n')
     % The semi-exogenous mirror of doPart(9): the reference is conditional on (d1,d2). See the header of the subcode.
     addpath('./CoreFHorzTPath_ReturnFns/Semiz_ReturnFns/') % the semiz models; also added inside doPart(3), but parts are independent
     output=CoreFHorzTPath_localsearch_semiz(T,n_d,n_a,n_z,n_e,N_j,d_grid,a_grid,z_grid,pi_z,e_grid,pi_e,Params,n_d_semiz,d_grid_semiz,n_d2_semiz,d2_grid_semiz,vfoptionsbaseline);
-end % doPart(16): localsearch with a semi-exogenous state, the value fn step
+end % doPart(17): localsearch with a semi-exogenous state, the value fn step
 
-%% ===== doPart(17): localsearch with a semi-exogenous state inside a general eqm transition path =====
-if doPart(17)==1
-    fprintf('\n===== doPart(17): localsearch with a semi-exogenous state inside a general eqm transition path =====\n')
-    % The semi-exogenous mirror of doPart(10), with fastOLG=2 rows as in doPart(14). See the header of the subcode.
+%% ===== doPart(18): localsearch with a semi-exogenous state inside a general eqm transition path =====
+if doPart(18)==1
+    fprintf('\n===== doPart(18): localsearch with a semi-exogenous state inside a general eqm transition path =====\n')
+    % The semi-exogenous mirror of doPart(10), with fastOLG=2 rows as in doPart(15). See the header of the subcode.
     addpath('./CoreFHorzTPath_ReturnFns/Semiz_ReturnFns/') % the semiz models; also added inside doPart(3), but parts are independent
     output=CoreFHorzTPath_localsearch_semiz_shooting(T,n_d,n_a,n_z,n_e,N_j,d_grid,a_grid,z_grid,pi_z,e_grid,pi_e,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,n_d_semiz,d_grid_semiz,n_d2_semiz,d2_grid_semiz,vfoptionsbaseline);
-end % doPart(17): localsearch with a semi-exogenous state inside a general eqm transition path
+end % doPart(18): localsearch with a semi-exogenous state inside a general eqm transition path
 
-%% ===== doPart(18): localsearch with two endogenous states, the value fn step =====
-if doPart(18)==1
-    fprintf('\n===== doPart(18): localsearch with two endogenous states, the value fn step =====\n')
-    % The two-endogenous-state mirror of doPart(9): the window is over a1, conditional on (a2prime,a2) as GI2A
-    % conditions its first layer. The _2A grids and parameters of doParts 12-13. See the header of the subcode.
-    output=CoreFHorzTPath_localsearch_2A(T,n_d,n_a_2A,n_z,n_e,N_j,d_grid,a_grid_2A,z_grid,pi_z,e_grid,pi_e,Params_2A);
-end % doPart(18): localsearch with two endogenous states, the value fn step
-
-%% ===== doPart(19): localsearch with two endogenous states inside a general eqm transition path =====
+%% ===== doPart(19): localsearch with two endogenous states, the value fn step =====
 if doPart(19)==1
-    fprintf('\n===== doPart(19): localsearch with two endogenous states inside a general eqm transition path =====\n')
-    % The two-endogenous-state mirror of doPart(10), with a fastOLG=2 row as in doPart(14). See the header of the subcode.
+    fprintf('\n===== doPart(19): localsearch with two endogenous states, the value fn step =====\n')
+    % The two-endogenous-state mirror of doPart(9): the window is over a1, conditional on (a2prime,a2) as GI2A
+    % conditions its first layer. The _2A grids and parameters of doParts 13-14. See the header of the subcode.
+    output=CoreFHorzTPath_localsearch_2A(T,n_d,n_a_2A,n_z,n_e,N_j,d_grid,a_grid_2A,z_grid,pi_z,e_grid,pi_e,Params_2A);
+end % doPart(19): localsearch with two endogenous states, the value fn step
+
+%% ===== doPart(20): localsearch with two endogenous states inside a general eqm transition path =====
+if doPart(20)==1
+    fprintf('\n===== doPart(20): localsearch with two endogenous states inside a general eqm transition path =====\n')
+    % The two-endogenous-state mirror of doPart(10), with a fastOLG=2 row as in doPart(15). See the header of the subcode.
     output=CoreFHorzTPath_localsearch_2A_shooting(T,n_d,n_a_2A,n_z,n_e,N_j,d_grid,a_grid_2A,z_grid,pi_z,e_grid,pi_e,Params_2A,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline);
-end % doPart(19): localsearch with two endogenous states inside a general eqm transition path
+end % doPart(20): localsearch with two endogenous states inside a general eqm transition path
 
 %% Done! Damn that was a lot of tests. Glad that is over.
 

@@ -20,7 +20,7 @@ function output=CoreFHorzTPath_constraints(T,n_a,n_z,N_j,a_grid,z_grid,pi_z,Para
 %   TransitionPath_FHorz_FakeNewsJacobian for the others); and the plain FullJacobian loop and the triangular one must
 %   still agree with each other exactly
 %   Permanent types are checked in CoreFHorzTPathTests' sibling bank, CoreFHorzTPathPTypeTests (CoreFHorzTPathPType_constraints)
-% No figures. Uses the nod z model of the doPart(10) and doPart(14) subcodes, and its Cobb-Douglas general eqm.
+% No figures. Uses the nod z model of the doPart(10) and doPart(15) subcodes, and its Cobb-Douglas general eqm.
 
 vfoptions=struct();
 simoptions=struct();

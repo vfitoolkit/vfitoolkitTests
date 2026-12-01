@@ -1,13 +1,13 @@
 function output=CoreFHorzTPath_localsearch_2A_shooting(T,n_d,n_a,n_z,n_e,N_j,d_grid,a_grid,z_grid,pi_z,e_grid,pi_e,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline)
 % vfoptions.localsearch=1 inside a real general eqm transition path, with TWO ENDOGENOUS STATES. No figures.
 % The two endogenous state counterpart of doPart(10) (CoreFHorzTPath_localsearch_shooting) and, for its last
-% row, of doPart(14) (CoreFHorzTPath_fastOLG2). The model is the one of doParts 12-13 (ReturnFn2A_*, the _2A
+% row, of doPart(15) (CoreFHorzTPath_fastOLG2). The model is the one of doParts 13-14 (ReturnFn2A_*, the _2A
 % grids and parameters of CoreFHorzTPathTwoEndo_setup, which the driver passes in as n_a, a_grid and Params),
 % closed with a Cobb-Douglas firm that supplies both r and w. CAPITAL IS a1 ALONE: in ReturnFn2A_* the budget is
 % (1+r)*a1+income-a1prime+a2-a2prime, so a2 (the 'house') earns no return and is bought and sold one for one;
 % only a1 is lent to the firm at r. Labour is efficiency labour, kappa_j times the shocks (times d).
 % The path is a null reform solved from a bumped starting guess, so the solver has to travel. Local search is in
-% a1 only, conditional on (a2prime,a2), as GI2A's first layer (see doPart(18)).
+% a1 only, conditional on (a2prime,a2), as GI2A's first layer (see doPart(19)).
 %
 % Per row of the configuration table below:
 %   (0) the stationary general eqm is solved TIGHTLY (toleranceGEprices=toleranceGEcondns=1e-8, maxiter=2000),
@@ -18,7 +18,7 @@ function output=CoreFHorzTPath_localsearch_2A_shooting(T,n_d,n_a,n_z,n_e,N_j,d_g
 %   (2) the two must converge to the same price path
 %   (3) the local search answer is CERTIFIED: its returned general eqm conditions are within tolerance,
 %       and an INDEPENDENT plain sweep at its prices gives the same conditions
-% and (the row marked fastOLG=2) with local search by fastOLG=1 and by fastOLG=2, as doPart(14):
+% and (the row marked fastOLG=2) with local search by fastOLG=1 and by fastOLG=2, as doPart(15):
 %   (1) the two give the same price path and the same general eqm conditions, exactly
 %   (2) the DISCRIMINATOR for (1): the fastOLG=2 solve did solve its full sweeps age by age (one verbose line
 %       'a full sweep, solved age by age' each; at least one, as iteration 1 is always a full sweep)

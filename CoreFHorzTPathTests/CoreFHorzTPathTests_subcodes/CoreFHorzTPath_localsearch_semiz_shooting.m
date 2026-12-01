@@ -1,6 +1,6 @@
 function output=CoreFHorzTPath_localsearch_semiz_shooting(T,n_d,n_a,n_z,n_e,N_j,d_grid,a_grid,z_grid,pi_z,e_grid,pi_e,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,n_d_semiz,d_grid_semiz,n_d2_semiz,d2_grid_semiz,vfoptionsbaseline)
 % vfoptions.localsearch=1 inside a real general eqm transition path, with a SEMI-EXOGENOUS state. No figures.
-% The semiz counterpart of doPart(10) (CoreFHorzTPath_localsearch_shooting) and doPart(14) (CoreFHorzTPath_fastOLG2).
+% The semiz counterpart of doPart(10) (CoreFHorzTPath_localsearch_shooting) and doPart(15) (CoreFHorzTPath_fastOLG2).
 % The model is the bank's semiz model (employment semiz, whose transition depends on the binary search effort d2;
 % hours d1 in the with-d1 models) with a Cobb-Douglas firm supplying both r and w. N is efficiency labour,
 % kappa_j times the shocks times semiz (times d1). The path is a null reform solved from a bumped starting guess,
@@ -15,7 +15,7 @@ function output=CoreFHorzTPath_localsearch_semiz_shooting(T,n_d,n_a,n_z,n_e,N_j,
 %   (2) the two converge to the same price path (to about the tolerance)
 %   (3) both within tolerance, and the local search answer CERTIFIED: an INDEPENDENT plain sweep (one shooting
 %       iteration) at its prices gives conditions within tolerance
-% Rows with fastOLG 2 (doPart(14)'s checks): solved with local search by fastOLG=1 and by fastOLG=2:
+% Rows with fastOLG 2 (doPart(15)'s checks): solved with local search by fastOLG=1 and by fastOLG=2:
 %   (4) the same price path and general eqm conditions, exactly
 %   (5) the DISCRIMINATOR for (4): the fastOLG=2 solve did solve its full sweeps age by age (one verbose line
 %       each, counted), or (4) compared fastOLG=1 with itself
@@ -35,7 +35,7 @@ Params.firmalpha=0.36;
 Params.firmdelta=0.05;
 Params.firmA=0.5;
 
-% columns: fastOLG (0, 1, or 2 for the doPart(14) checks), shocks (1=z,2=noz,3=e,4=noz_e), hasd1, GI, GEnewprice, divideandconquer, n_a for this row (0=as passed)
+% columns: fastOLG (0, 1, or 2 for the doPart(15) checks), shocks (1=z,2=noz,3=e,4=noz_e), hasd1, GI, GEnewprice, divideandconquer, n_a for this row (0=as passed)
 config=[0,1,1,0,3,0,151;   % shooting, z, both layouts
         1,1,1,0,3,0,151;
         0,1,0,1,3,0,0;

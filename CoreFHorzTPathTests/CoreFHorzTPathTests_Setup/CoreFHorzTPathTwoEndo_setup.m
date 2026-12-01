@@ -1,4 +1,4 @@
-% Setup for the TWO ENDOGENOUS STATE parts, doPart(12)-(13). Run AFTER CoreFHorzTPath_setup.
+% Setup for the TWO ENDOGENOUS STATE parts, doPart(13)-(14). Run AFTER CoreFHorzTPath_setup.
 %
 % These parts used to be a bank of their own, CoreFHorzTPathTwoEndoTests, whose setup was a copy of
 % CoreFHorzTPath_setup differing ONLY in what is defined here: the asset grids (two endogenous states, a1

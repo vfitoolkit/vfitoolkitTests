@@ -6,7 +6,7 @@ function output=CoreFHorzTPath_localsearch_semiz(T,n_d,n_a,n_z,n_e,N_j,d_grid,a_
 %   corner:   without/with d1 (d2, which drives the semiz transition, is always there), without/with the grid
 %             interpolation layer
 % 2 x 4 x 4 = 32 cases. The semiz counterpart of doPart(9) (CoreFHorzTPath_localsearch); the general eqm path
-% is doPart(17).
+% is doPart(18).
 % The window is over aprime, and THE REFERENCE IS CONDITIONAL ON (d1,d2): N_dref=N_d1*N_d2 (N_d2 with no d1)
 % aprime indexes per state, [N_dref,N_a,N_bothz(,N_e),N_j] slowOLG and [N_dref,N_a,N_j,N_bothz(,N_e)] fastOLG,
 % bothz=(semiz,z) with semiz fastest.
