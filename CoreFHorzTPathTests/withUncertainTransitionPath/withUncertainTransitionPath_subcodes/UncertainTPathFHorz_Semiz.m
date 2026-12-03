@@ -12,7 +12,7 @@ function output=UncertainTPathFHorz_Semiz(T,PricePath,ParamPath,n_d_semiz,n_d2_s
 %   (d) general eqm, UncertainTransitionPath_FHorz (the Cobb-Douglas firm of part 8, N is the labour of the employed):
 %       identical regimes with a temporary TFP boost against TransitionPath_Case1_FHorz; an absorbing fall in the job
 %       finding rate converges, period T is the final eqm of each S, and the possibility moves the never-switch prices
-%   (e) refusals that remain with a semi-exogenous state, each by its message (top-level; those of
+%   (e) refusals that remain with a semi-exogenous state, each by its message (top-level; local search is part 14; those of
 %       ValueFnOnUncertainTransPath_FHorz and AgentDistOnUncertainTransPath_FHorz are in part 7)
 
 n_semiz=vfoptionsbaseline.n_semiz;
@@ -290,19 +290,17 @@ fprintf('Uncertain FHorz semiz GE absorbing: for information, %i iterations, pri
 
 %% (e) Refusals that remain with a semi-exogenous state (all before the final eqms are solved)
 GEcall=@(tpo,simo,vfo,jeq) UncertainTransitionPath_FHorz(PricePathShaper, ParamPathA, T, T1, T2, pi_SA, 1, AgentDist_initial, jeq, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, pi_z, ReturnFn, FnsToEvaluate, GeneralEqmEqns, GeneralEqmEqns, Params, DiscountFactorParamNames, AgeWeightParamNames, tpo, simo, vfo, heteroagentoptions);
-nE=4;
+% (Local search with a semi-exogenous state used to be refused here; it is implemented, part 14)
+nE=3;
 err=zeros(1,nE);
 msg=cell(1,nE);
-vfoE=vfoptions; vfoE.localsearch=1; vfoE.nlocalsearch=3;
-try; GEcall(transpathoptions,simoptions,vfoE,jequaloneDist); catch ME; err(1)=contains(ME.message,'vfoptions.localsearch=1 is not implemented with a semi-exogenous state for uncertain transition paths'); end
-msg{1}='local search with a semi-exogenous state';
 jeqE=struct('S1',jequaloneDist,'S2',jequaloneDist);
-try; GEcall(transpathoptions,simoptions,vfoptions,jeqE); catch ME; err(2)=contains(ME.message,'with a semi-exogenous state jequaloneDist must be [n_a,n_semiz,n_z]'); end
-msg{2}='a per-S jequaloneDist with a semi-exogenous state';
-try; GEcall(transpathoptions,simoptions,vfoptions,repmat(jequaloneDist,1,1,1,T)); catch ME; err(3)=contains(ME.message,'with a semi-exogenous state jequaloneDist must be [n_a,n_semiz,n_z]'); end
-msg{3}='a jequaloneDist path with a semi-exogenous state';
-try; GEcall(transpathoptions,struct(),vfoptions,jequaloneDist); catch ME; err(4)=contains(ME.message,'so simoptions needs the semi-exogenous state too'); end
-msg{4}='a semi-exogenous state in vfoptions but not in simoptions';
+try; GEcall(transpathoptions,simoptions,vfoptions,jeqE); catch ME; err(1)=contains(ME.message,'with a semi-exogenous state jequaloneDist must be [n_a,n_semiz,n_z]'); end
+msg{1}='a per-S jequaloneDist with a semi-exogenous state';
+try; GEcall(transpathoptions,simoptions,vfoptions,repmat(jequaloneDist,1,1,1,T)); catch ME; err(2)=contains(ME.message,'with a semi-exogenous state jequaloneDist must be [n_a,n_semiz,n_z]'); end
+msg{2}='a jequaloneDist path with a semi-exogenous state';
+try; GEcall(transpathoptions,struct(),vfoptions,jequaloneDist); catch ME; err(3)=contains(ME.message,'so simoptions needs the semi-exogenous state too'); end
+msg{3}='a semi-exogenous state in vfoptions but not in simoptions';
 for ee=1:nE
     fprintf('Uncertain FHorz semiz refusals: UncertainTransitionPath_FHorz refuses %s, by name, should be one: %i \n',msg{ee},err(ee))
 end

@@ -7,7 +7,7 @@ detailed sections, which cover the FHorz stationary banks, the InfHorz stationar
 general-equilibrium banks and the transition-path banks (FHorz and InfHorz). The calibration,
 estimation and discretization banks have index rows only.
 
-Last updated: 2026-12-02 (the InfHorz withUncertainTransitionPath rows and section, part 12; 2026-11-26 the FHorz ones, part 13; 2026-11-06 its parts 1-12; 2026-11-05 the InfHorz ones; everything else was surveyed 2026-10-27)
+Last updated: 2026-12-03 (the FHorz withUncertainTransitionPath part 14, local search with semiz; 2026-12-02 the InfHorz withUncertainTransitionPath rows and section, part 12; 2026-11-26 the FHorz ones, part 13; 2026-11-06 its parts 1-12; 2026-11-05 the InfHorz ones; everything else was surveyed 2026-10-27)
 
 ## Suite index
 
@@ -78,7 +78,7 @@ This is a static count: a check inside a loop runs more than once.
 | | withQuasiHyperbolicDiscounting | 3 | 446 | 32 | all 3, 2026-10-23: 486, 0 | committed |
 | | with_CoreFHorzTPathAlgoTests | 2 | 29 | 2 | both, 2026-10-26: 101, **1** (part 1) | committed |
 | | doParts 12-13 (was CoreFHorzTPathTwoEndoTests) | 2 | 256 | 16 | first run 2026-10-28, again in the full run 2026-10-29: 256, 0 | committed |
-| | withUncertainTransitionPath | 13 | 213 | 0 | all 12, 2026-11-06: 235, 1 (part 12, a missing option default, fixed); part 12 again 2026-11-09: 33, 0; parts 1-12 again 2026-11-13 green; part 13 (semiz) 2026-11-26: 45, 0 | committed |
+| | withUncertainTransitionPath | 14 | 239 | 0 | all 12, 2026-11-06: 235, 1 (part 12, a missing option default, fixed); part 12 again 2026-11-09: 33, 0; parts 1-12 again 2026-11-13 green; part 13 (semiz) 2026-11-26: 45, 0; parts 7, 13, 14 (local search with semiz) 2026-12-03: 108, 0 | committed |
 | CoreFHorzTPathExpAssetTests | — | 2 | 261 | 16 | 2026-10-23: **dies in doPart(1)**, GPU OOM in `AgentDistOnTransPath_Case1_FHorz` (`repelem` of `a2primeIndexesPath`) | committed |
 | CoreFHorzTPathExpAssetzTests | — | 3 | 173 | 8 | 2026-10-23: **dies in doPart(1)**, the same OOM | committed |
 | CoreFHorzTPathRiskyAssetTests | — | 5 | 422 | 16 | **never run** | **untracked** |
@@ -1539,7 +1539,7 @@ files. *Subcodes* counts the bank's subcode files, excluding cross-tests.
 | └ withQuasiHyperbolicDiscounting | 3 | 8 | 2 | 446 | 32 | **all 3, 2026-10-23: 486, 0** |
 | └ with_CoreFHorzTPathAlgoTests | 2 | 2 | — | 29 | 2 | both, 2026-10-26: 101, **1** (part 1) |
 | └ doParts 12-13 (was CoreFHorzTPathTwoEndoTests, merged 2026-10-28) | 2 | 8 | — | 256 | 16 | **256, 0** (2026-10-29, inside the full run) |
-| └ withUncertainTransitionPath | 13 | 13 | — | 213 | 0 | **all 12, 2026-11-06: 234 of 235** (the one fixed and re-run 2026-11-09: part 12, 33, 0); part 13 2026-11-26: 45, 0 |
+| └ withUncertainTransitionPath | 14 | 14 | — | 239 | 0 | **all 12, 2026-11-06: 234 of 235** (the one fixed and re-run 2026-11-09: part 12, 33, 0); part 13 2026-11-26: 45, 0; parts 7, 13, 14 2026-12-03: 108, 0 |
 | CoreFHorzTPathExpAssetTests | 2 | 9 | — | 261 | 16 | 2026-10-23: **dies in doPart(1)**, GPU OOM |
 | CoreFHorzTPathExpAssetzTests | 3 | 5 | 2 | 173 | 8 | 2026-10-23: **dies in doPart(1)**, the same OOM |
 | CoreFHorzTPathRiskyAssetTests | 5 | 16 | 5 | 422 | 16 | **never run**: test-first, and the toolkit refuses `riskyasset` on a path; untracked |
@@ -1722,7 +1722,8 @@ parameters that depend on age (N_j-by-T) and on S (`ParamPath.(name).S1, .S2, ..
 | 10 | `_tplus1` and `_tminus1` (in expectation over the children at a branching node), and `transpathoptions.intermediateEqns` |
 | 11 | a stochastic discount factor, `name_tplus1` in `DiscountFactorParamNames`, given prices and in general eqm |
 | 12 | local search (shooting and Anderson, certified by a standard sweep), `transpathoptions.fastOLG=2`, and the internal reference option of `ValueFnOnTransPath_Case1_FHorz` |
-| 13 | a semi-exogenous state: identical regimes (nod1 z fastOLG 1 and 0, d1 z, nod1 noz), a sure switch and local consistency with a `SemiExoStateFn` parameter that depends on S, general eqm against `TransitionPath_Case1_FHorz` and on an absorbing tree, and the refusals that remain (local search, newborns that change over the path) |
+| 13 | a semi-exogenous state: identical regimes (nod1 z fastOLG 1 and 0, d1 z, nod1 noz), a sure switch and local consistency with a `SemiExoStateFn` parameter that depends on S, general eqm against `TransitionPath_Case1_FHorz` and on an absorbing tree, and the refusals that remain (newborns that change over the path; local search, until part 14) |
+| 14 | local search with a semi-exogenous state: shooting, Anderson and fastOLG=2 against no local search, certified by a standard sweep; the given-price commands; the internal reference option of `ValueFnOnTransPath_Case1_FHorz` with semiz (reference conditional on (d1,d2); nod1 z fastOLG 0/1/2, d1 z, nod1 noz), with the fastOLG=2 layout discriminator; the fastOLG=2 + lowmemory refusal |
 
 The oracles are those of the InfHorz bank, each with a discriminator, plus the FHorz ones: every age of a branching
 node is one step from its children, each child's start is its parent moved on one period with the child's newborns and
@@ -1735,9 +1736,13 @@ in `ValueFnOnTransPath_Case1_FHorz`, which parts of the parent bank call, so the
 
 Part 13 (semiz) ran green 2026-11-26 (45, 0), after parts 1-12 ran green again with its toolkit changes (2026-11-13).
 
+Part 14 (local search with semiz) ran green 2026-12-03 together with parts 7 and 13 (108, 0; part 14 alone 50, 0),
+after its toolkit change ran green in CoreFHorzTPathTests parts 4, 5 and 18 (129, 0). With it part 13 lost its local
+search refusal (now 44 checks) and part 7 its semiz one (now 14).
+
 Not covered (refused by the command): stockvars, permanent types, experience assets, exoticpreferences, z and e that
-vary over the path as grids (age-dependent ones are fine), and with semiz: local search, and newborns that change over
-the path or with S.
+vary over the path as grids (age-dependent ones are fine), and with semiz: newborns that change over the path or with
+S, and local search with transpathoptions.fastOLG=2 and vfoptions.lowmemory>0.
 
 ### Guards: combinations that used to give silently wrong answers
 

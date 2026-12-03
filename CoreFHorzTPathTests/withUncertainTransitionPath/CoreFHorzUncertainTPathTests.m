@@ -29,9 +29,12 @@
 % doPart(13): a semi-exogenous state on the tree: identical regimes, a sure switch and local consistency with a
 %            probfindjob that depends on S, general eqm against TransitionPath_Case1_FHorz and on an absorbing tree,
 %            and the refusals that remain with it
+% doPart(14): local search with a semi-exogenous state on the tree (shooting, Anderson, fastOLG=2), the given-price
+%            commands with it, and the internal reference option of ValueFnOnTransPath_Case1_FHorz with it (reference
+%            conditional on (d1,d2))
 %
 % Parts are independent: the setup and the addpaths sit OUTSIDE the if-blocks.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output
 if ~exist('../TestOutput','dir')
@@ -133,6 +136,12 @@ end
 if doPart(13)==1
     fprintf('\n===== doPart(13): a semi-exogenous state on the tree =====\n')
     output=UncertainTPathFHorz_Semiz(T,PricePath,ParamPath,n_d_semiz,n_d2_semiz,n_a,n_z,N_j,d_grid_semiz,d2_grid_semiz,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,vfoptionsbaseline,simoptionsbaseline);
+end
+
+%% ===== doPart(14): local search with a semi-exogenous state =====
+if doPart(14)==1
+    fprintf('\n===== doPart(14): local search with a semi-exogenous state on the tree =====\n')
+    output=UncertainTPathFHorz_LocalSearchSemiz(T,PricePath,ParamPath,n_d_semiz,n_d2_semiz,n_a,n_z,N_j,d_grid_semiz,d2_grid_semiz,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,vfoptionsbaseline,simoptionsbaseline);
 end
 
 %% One verdict for the whole run

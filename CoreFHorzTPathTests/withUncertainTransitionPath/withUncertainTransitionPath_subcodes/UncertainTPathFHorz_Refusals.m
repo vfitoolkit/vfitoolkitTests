@@ -22,40 +22,37 @@ Params1=Params; Params1.r=rS(1,1); Params1.w=wS(1,1);
 AgentDist_initial=StationaryDist_FHorz_Case1(jequaloneDist,AgeWeightParamNames,Policy_init,n_d,n_a,n_z,N_j,pi_z,Params1,simoptions);
 [~,PU]=ValueFnOnUncertainTransPath_FHorz(PricePathU, ParamPathU, T, T1, T2, pi_S, 1, V_final, Policy_final, Params, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, pi_z, DiscountFactorParamNames, ReturnFn, transpathoptions, vfoptions);
 
-err=zeros(1,10);
-msg=cell(1,10);
+err=zeros(1,9);
+msg=cell(1,9);
 VFcall=@(vfo,piz,DFn,PP) ValueFnOnUncertainTransPath_FHorz(PricePathU, PP, T, T1, T2, pi_S, 1, V_final, Policy_final, Params, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, piz, DFn, ReturnFn, transpathoptions, vfo);
-% A semi-exogenous state USED TO BE REFUSED here (stage F1); it is implemented (part 13), so (1) and (10) now check the
-% refusals that remain for it
-vfoE=vfoptions; vfoE.n_semiz=2; vfoE.localsearch=2; vfoE.nlocalsearch=2;
-try; VFcall(vfoE,pi_z,DiscountFactorParamNames,ParamPathU); catch ME; err(1)=contains(ME.message,'vfoptions.localsearch is not implemented with a semi-exogenous state for uncertain transition paths'); end
-msg{1}='ValueFnOnUncertainTransPath_FHorz refuses local search with a semi-exogenous state';
+% A semi-exogenous state USED TO BE REFUSED here (stage F1); it is implemented (part 13, and with local search part 14),
+% so the refusal that remains for it is (9)
 vfoE=vfoptions; vfoE.experienceasset=1;
-try; VFcall(vfoE,pi_z,DiscountFactorParamNames,ParamPathU); catch ME; err(2)=contains(ME.message,'experience assets are not yet implemented'); end
-msg{2}='ValueFnOnUncertainTransPath_FHorz refuses an experience asset';
+try; VFcall(vfoE,pi_z,DiscountFactorParamNames,ParamPathU); catch ME; err(1)=contains(ME.message,'experience assets are not yet implemented'); end
+msg{1}='ValueFnOnUncertainTransPath_FHorz refuses an experience asset';
 vfoE=vfoptions; vfoE.exoticpreferences='QuasiHyperbolic';
-try; VFcall(vfoE,pi_z,DiscountFactorParamNames,ParamPathU); catch ME; err(3)=contains(ME.message,'vfoptions.exoticpreferences is not yet implemented'); end
-msg{3}='ValueFnOnUncertainTransPath_FHorz refuses exoticpreferences';
-try; VFcall(vfoptions,repmat(pi_z,1,1,N_j,T),DiscountFactorParamNames,ParamPathU); catch ME; err(4)=contains(ME.message,'z_grid and pi_z that vary over the path are not implemented'); end
-msg{4}='ValueFnOnUncertainTransPath_FHorz refuses a pi_z that varies over the path (4-D)';
+try; VFcall(vfoE,pi_z,DiscountFactorParamNames,ParamPathU); catch ME; err(2)=contains(ME.message,'vfoptions.exoticpreferences is not yet implemented'); end
+msg{2}='ValueFnOnUncertainTransPath_FHorz refuses exoticpreferences';
+try; VFcall(vfoptions,repmat(pi_z,1,1,N_j,T),DiscountFactorParamNames,ParamPathU); catch ME; err(3)=contains(ME.message,'z_grid and pi_z that vary over the path are not implemented'); end
+msg{3}='ValueFnOnUncertainTransPath_FHorz refuses a pi_z that varies over the path (4-D)';
 vfoE=vfoptions; vfoE.n_e=vfoptionsbaseline.n_e; vfoE.e_grid=vfoptionsbaseline.e_grid; vfoE.pi_e=repmat(vfoptionsbaseline.pi_e,1,N_j,T);
-try; VFcall(vfoE,pi_z,DiscountFactorParamNames,ParamPathU); catch ME; err(5)=contains(ME.message,'an e (vfoptions.pi_e) that varies over the path is not implemented'); end
-msg{5}='ValueFnOnUncertainTransPath_FHorz refuses a pi_e that varies over the path';
+try; VFcall(vfoE,pi_z,DiscountFactorParamNames,ParamPathU); catch ME; err(4)=contains(ME.message,'an e (vfoptions.pi_e) that varies over the path is not implemented'); end
+msg{4}='ValueFnOnUncertainTransPath_FHorz refuses a pi_e that varies over the path';
 vfoE=vfoptions; vfoE.localsearch=3;
-try; VFcall(vfoE,pi_z,DiscountFactorParamNames,ParamPathU); catch ME; err(6)=contains(ME.message,'vfoptions.localsearch must be 0, 1 (ignored here, with a warning) or 2 (forced)'); end
-msg{6}='ValueFnOnUncertainTransPath_FHorz refuses localsearch=3';
+try; VFcall(vfoE,pi_z,DiscountFactorParamNames,ParamPathU); catch ME; err(5)=contains(ME.message,'vfoptions.localsearch must be 0, 1 (ignored here, with a warning) or 2 (forced)'); end
+msg{5}='ValueFnOnUncertainTransPath_FHorz refuses localsearch=3';
 ParamPathE=ParamPathU; ParamPathE.bvec=repmat(0.99*ones(N_j,1),1,T);
-try; VFcall(vfoptions,pi_z,{'beta','bvec_tplus1'},ParamPathE); catch ME; err(7)=contains(ME.message,'is not a scalar; a discount factor read at the child must be a scalar'); end
-msg{7}='ValueFnOnUncertainTransPath_FHorz refuses a discount factor read at the child that is a vector';
+try; VFcall(vfoptions,pi_z,{'beta','bvec_tplus1'},ParamPathE); catch ME; err(6)=contains(ME.message,'is not a scalar; a discount factor read at the child must be a scalar'); end
+msg{6}='ValueFnOnUncertainTransPath_FHorz refuses a discount factor read at the child that is a vector';
 jeqE.S1=jequaloneDist;
-try; AgentDistOnUncertainTransPath_FHorz(AgentDist_initial, jeqE, PricePathU, ParamPathU, PU, AgeWeightParamNames, T, T1, T2, pi_S, 1, n_d,n_a,n_z,N_j,pi_z, Params, transpathoptions, simoptions); catch ME; err(8)=contains(ME.message,'jequaloneDist is given per S, but has no field S2'); end
-msg{8}='AgentDistOnUncertainTransPath_FHorz refuses a per-S jequaloneDist missing an S';
-try; AgentDistOnUncertainTransPath_FHorz(AgentDist_initial, zeros(n_a,n_z,3), PricePathU, ParamPathU, PU, AgeWeightParamNames, T, T1, T2, pi_S, 1, n_d,n_a,n_z,N_j,pi_z, Params, transpathoptions, simoptions); catch ME; err(9)=contains(ME.message,'jequaloneDist must be [n_a,n_z] (the same every period), [n_a,n_z,T]'); end
-msg{9}='AgentDistOnUncertainTransPath_FHorz refuses a jequaloneDist of the wrong size';
+try; AgentDistOnUncertainTransPath_FHorz(AgentDist_initial, jeqE, PricePathU, ParamPathU, PU, AgeWeightParamNames, T, T1, T2, pi_S, 1, n_d,n_a,n_z,N_j,pi_z, Params, transpathoptions, simoptions); catch ME; err(7)=contains(ME.message,'jequaloneDist is given per S, but has no field S2'); end
+msg{7}='AgentDistOnUncertainTransPath_FHorz refuses a per-S jequaloneDist missing an S';
+try; AgentDistOnUncertainTransPath_FHorz(AgentDist_initial, zeros(n_a,n_z,3), PricePathU, ParamPathU, PU, AgeWeightParamNames, T, T1, T2, pi_S, 1, n_d,n_a,n_z,N_j,pi_z, Params, transpathoptions, simoptions); catch ME; err(8)=contains(ME.message,'jequaloneDist must be [n_a,n_z] (the same every period), [n_a,n_z,T]'); end
+msg{8}='AgentDistOnUncertainTransPath_FHorz refuses a jequaloneDist of the wrong size';
 simoE=simoptions; simoE.n_semiz=2;
-try; AgentDistOnUncertainTransPath_FHorz(AgentDist_initial, repmat(jequaloneDist,1,1,T), PricePathU, ParamPathU, PU, AgeWeightParamNames, T, T1, T2, pi_S, 1, n_d,n_a,n_z,N_j,pi_z, Params, transpathoptions, simoE); catch ME; err(10)=contains(ME.message,'with a semi-exogenous state jequaloneDist must be [n_a,n_semiz,n_z]'); end
-msg{10}='AgentDistOnUncertainTransPath_FHorz refuses newborns that change over the path with a semi-exogenous state';
-for ee=1:10
+try; AgentDistOnUncertainTransPath_FHorz(AgentDist_initial, repmat(jequaloneDist,1,1,T), PricePathU, ParamPathU, PU, AgeWeightParamNames, T, T1, T2, pi_S, 1, n_d,n_a,n_z,N_j,pi_z, Params, transpathoptions, simoE); catch ME; err(9)=contains(ME.message,'with a semi-exogenous state jequaloneDist must be [n_a,n_semiz,n_z]'); end
+msg{9}='AgentDistOnUncertainTransPath_FHorz refuses newborns that change over the path with a semi-exogenous state';
+for ee=1:9
     fprintf('Uncertain FHorz refusals: %s, by name, should be one: %i \n',msg{ee},err(ee))
 end
 
