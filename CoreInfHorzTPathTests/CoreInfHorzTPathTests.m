@@ -24,6 +24,7 @@
 % doPart(8): ExogShockFn and EiidShockFn on the path, vs explicit grids (no figures)
 % doPart(9): constraints on the prices of a general eqm transition path (no figures)
 % doPart(10): two endogenous states (figs 17-18)
+% doPart(11): _tminus1 in the ReturnFn and _tplus1 in the discount factor (no figures)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -32,7 +33,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -273,6 +274,16 @@ if doPart(10)==1
     output=CoreInfHorzTPath_d_z_noe_nosemiz_with2A(T,PricePath_2A,ParamPath_2A,n_d_2A,n_a_2A,n_a_2A_big,n_z_2A,d_grid_2A,a_grid_2A,a_grid_2A_big,z_grid_2A,pi_z_2A,Params,DiscountFactorParamNames,transpathoptionsbaseline,vfoptionsbaseline,simoptionsbaseline,n_d_2A,n_a_2A_GE,d_grid_2A,a_grid_2A_GE,figure_c);
     exportgraphics(figure(figure_c),['./TestOutput/CoreInfHorzTPathTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
 end % doPart(10): two endogenous states (figs 17-18)
+
+%% ===== doPart(11): _tminus1 in the ReturnFn and _tplus1 in the discount factor =====
+if doPart(11)==1
+    fprintf('\n===== doPart(11): _tminus1 in the ReturnFn and _tplus1 in the discount factor =====\n')
+    %% The value fn step on the path: the ReturnFn can use _tminus1 (not _tplus1), the discount factor _tplus1
+    % Each against the same shift done by hand on the ParamPath, in every backward loop of Step1 (no z no e, z, e,
+    % z and e, semiz, and GI), in ValueFnOnTransPath_InfHorz, in a real Anderson solve, and in the triangular
+    % FullJacobian. Plus the refusals. No figures.
+    output=CoreInfHorzTPath_ReturnFnLags(T,PricePath,ParamPath,n_a,n_a_GE,n_z,a_grid,a_grid_GE,z_grid,pi_z,Params,DiscountFactorParamNames,transpathoptionsbaseline,vfoptionsbaseline,simoptionsbaseline,vfoptionsbaseline_semiz,simoptionsbaseline_semiz,n_d2_semiz,d2_grid_semiz);
+end % doPart(11): _tminus1 in the ReturnFn and _tplus1 in the discount factor
 
 %% One verdict for the whole run
 % The bank prints a lot of checks; this reads the diary back and says plainly whether the run
