@@ -29,6 +29,10 @@
 %   8: constraints on the prices (constrainpositive, constrainAtoB, constraintstepfraction): N_i=1 and identical types vs
 %      no-PType for shooting and Anderson (Type-II and Type-I) against a binding bound; a price by ptype under a
 %      binding bound (two islands) vs two solo constrained solves; refusals by name.
+%   9: _tminus1 in the ReturnFn and _tplus1 in the discount factor, with initial values by ptype, and with
+%      the ReturnFn and discount factor by ptype: ValueFnOnTransPath_InfHorz_PType vs the shifts written by
+%      hand and vs solo solves, TransitionPath_InfHorz_PType (GEptype) vs solo solves, without and with grid
+%      interpolation; refusals by name.
 %
 % Anderson only mixes once it has a history (iteration 1 is a plain shooting step, and by default so is
 % iteration 2, anderson.warmup=2), so every Anderson check runs anderson.warmup=0 and maxiter=3, and
@@ -51,11 +55,12 @@
 % doPart(6): shocks by type, z_grid varying over the path (no figures)
 % doPart(7): GE with _tminus1/_tplus1 by ptype vs solo solves (no figures)
 % doPart(8): constraints on the prices (no figures)
+% doPart(9): ReturnFn _tminus1 and discount factor _tplus1 by ptype vs hand-shifted and solo (no figures)
 %
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output
 if ~exist('./TestOutput','dir')
@@ -150,6 +155,12 @@ if doPart(8)==1
     fprintf('\n===== doPart(8): constraints on the prices =====\n')
     output=CoreInfHorzTPathPType_constraints(T,n_a_GE,n_z,a_grid_GE,z_grid,pi_z,Params,DiscountFactorParamNames,transpathoptionsbaseline);
 end % doPart(8): constraints on the prices
+
+%% ===== doPart(9): ReturnFn _tminus1 and discount factor _tplus1 by ptype =====
+if doPart(9)==1
+    fprintf('\n===== doPart(9): ReturnFn _tminus1 and discount factor _tplus1 by ptype =====\n')
+    output=CoreInfHorzTPathPType_ReturnFnLags(T,PricePath,ParamPath,n_a,n_z,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames);
+end % doPart(9): ReturnFn _tminus1 and discount factor _tplus1 by ptype
 
 %% One verdict for the whole run
 % The bank prints a lot of checks; this reads the diary back and says plainly whether the run
