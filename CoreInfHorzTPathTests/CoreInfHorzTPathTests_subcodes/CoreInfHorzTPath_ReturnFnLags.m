@@ -348,7 +348,7 @@ fprintf('ReturnFn lags (J) FullJacobian plain loop vs triangular, one iteration,
 fprintf('ReturnFn lags (J) FullJacobian, for scale, how far the step moved r, should NOT be zero: %.3e \n',max(abs(PricePathJ1.r-PricePath.r)))
 
 %% (K) The refusals, each by its message
-err=zeros(1,7);
+err=zeros(1,8);
 n_d=0; d_grid=[];
 vfoptions=struct();
 simoptions=struct();
@@ -408,6 +408,16 @@ fprintf('ReturnFn lags (K4) a ReturnFn _tminus1 of an aggregate variable is refu
 fprintf('ReturnFn lags (K5) a discount factor _tplus1 of a name not on the path is refused, should be one: %i \n',err(5))
 fprintf('ReturnFn lags (K6) a ReturnFn _tminus1 of a stockvar is refused, should be one: %i \n',err(6))
 fprintf('ReturnFn lags (K7) a ReturnFn _tminus1 on an uncertain transition path is refused, should be one: %i \n',err(7))
+% (K8) quasi-Newton with the LudwigStationary Jacobian (built from stationary solves, which cannot move a _tminus1 with its price)
+transpathoptionsK=transpathoptionsE;
+transpathoptionsK.GEnewprice=1;
+transpathoptionsK.GEnewprice1.Jacobianmethod='LudwigStationary';
+try
+    TransitionPath_InfHorz(PricePath, ParamPath, T, V_finalB, AgentDist_initialB, n_d,n_a,n_z, d_grid,a_grid,z_grid, pi_z, ReturnFnLB, FnsToEvaluateB, GeneralEqmEqnsP, Params, DiscountFactorParamNames, transpathoptionsK, simoptions, vfoptions, []);
+catch ME
+    err(8)=contains(ME.message,'''LudwigStationary'' cannot be used when the ReturnFn or discount factor uses _tminus1 or _tplus1');
+end
+fprintf('ReturnFn lags (K8) a ReturnFn _tminus1 with Jacobianmethod=LudwigStationary is refused, should be one: %i \n',err(8))
 
 output=struct();
 
