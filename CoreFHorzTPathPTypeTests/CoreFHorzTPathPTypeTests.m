@@ -45,6 +45,9 @@
 %   13:  an experience asset (with its aprimeFn parameter on the ParamPath), an experience asset that depends
 %        on z (with z varying over the path) and the grid interpolation layer, one ptype each, against solo
 %        solves: value fn, agent dist, aggregates, stats and general eqm by ptype.
+%   17:  _tminus1 in the ReturnFn and _tplus1 in the discount factor, with initial values by ptype and the ReturnFn
+%        and discount factor by ptype: ValueFnOnTransPath_Case1_FHorz_PType vs the shifts written by hand and vs solo
+%        solves, TransitionPath_Case1_FHorz_PType (GEptype) vs solo solves; refusals by name, including MixHorz.
 %
 % Anderson acceleration (GEnewprice=2) is in the main bank too. Anderson only mixes once it has a history
 % (iteration 1 is a plain shooting step, and by default so is iteration 2, anderson.warmup=2), so at the
@@ -79,6 +82,7 @@
 % doPart(13): experience assets and grid interpolation by ptype (no figures)
 % doPart(14): a ptype with no applicable FnsToEvaluate: AggVars, AllStats, LifeCycleProfiles on the path (no figures)
 % doPart(15): constraints on the prices (constrainpositive, constrain0to1, constrainAtoB), shooting and Anderson (no figures)
+% doPart(17): _tminus1 in the ReturnFn and _tplus1 in the discount factor, by ptype; and the MixHorz refusals (no figures)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -87,7 +91,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -268,6 +272,14 @@ if doPart(15)==1
     fprintf('\n===== doPart(15): constraints on the prices (no figures) =====\n')
     output=CoreFHorzTPathPType_constraints(T,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline);
 end % doPart(15): constraints on the prices (no figures)
+
+%% ===== doPart(17): _tminus1 in the ReturnFn and _tplus1 in the discount factor, by ptype =====
+if doPart(17)==1
+    fprintf('\n===== doPart(17): _tminus1 in the ReturnFn and _tplus1 in the discount factor, by ptype =====\n')
+    % Against the shifts written by hand and against solo solves, initial values by ptype, ReturnFn and discount factor by
+    % ptype, fastOLG=0/1 and GI; then the refusals, including the MixHorz ones. See the header of the subcode.
+    output=CoreFHorzTPathPType_ReturnFnLags(T,PricePath,ParamPath,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames);
+end % doPart(17): _tminus1 in the ReturnFn and _tplus1 in the discount factor, by ptype
 
 % All looks good!
 
