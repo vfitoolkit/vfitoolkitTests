@@ -64,8 +64,10 @@ PricePathS.r=rS(1,1:TS);
 ParamPathS.w=wS(1,1:TS);
 ParamPathS.kappa_j=repmat(Params.kappa_j(:),1,TS).*(1+0.01*(1:TS)); % N_j-by-T, square, varies over t
 % what is printed is checked (evalc), not lastwarn: MATLAB updates lastwarn even for a warning that is turned off
+% (with the whitespace collapsed: the command window wraps a long warning, and in a narrow one, e.g. matlab -batch on the
+% server, the line break can fall inside the phrase)
 txtS=evalc('[VS,~]=ValueFnOnTransPath_Case1_FHorz(PricePathS, ParamPathS, TS, V_final.S1, Policy_final.S1, Params, n_d, n_a, n_z, N_j, d_grid, a_grid,z_grid, pi_z, DiscountFactorParamNames, ReturnFn, transpathoptions, vfoptions);');
-fprintf('Uncertain FHorz square entry: a deterministic path with N_j=T and an N_j-by-T parameter warns how it is read, should be one: %i \n',contains(txtS,'so it is square; it is being read as'))
+fprintf('Uncertain FHorz square entry: a deterministic path with N_j=T and an N_j-by-T parameter warns how it is read, should be one: %i \n',contains(regexprep(txtS,'\s+',' '),'so it is square; it is being read as'))
 % read as N_j-by-T: the same as the transpose given as T-by-N_j when T~=N_j cannot be compared, so compare with the
 % first period computed directly with that period's kappa_j (period TS-1 is one step from V_final)
 ParamsC=Params; ParamsC.r=rS(1,TS-1); ParamsC.w=wS(1,TS-1); ParamsC.kappa_j=ParamPathS.kappa_j(:,TS-1)';
@@ -89,7 +91,7 @@ txt20=evalc('VFcall20=ValueFnOnUncertainTransPath_FHorz(PricePath20, ParamPath20
 Tree20=UncertainTransPathTree(T20,5,5,pi_S20,1);
 seglengths=cellfun(@length,Tree20.segnodes);
 fprintf('Uncertain FHorz square entry: for scale, the tree has a segment N_j periods long, should be one: %i \n',any(seglengths==N_j))
-fprintf('Uncertain FHorz square entry: the tree does not warn about the square entry it builds itself, should be one: %i \n',~contains(txt20,'so it is square; it is being read as'))
+fprintf('Uncertain FHorz square entry: the tree does not warn about the square entry it builds itself, should be one: %i \n',~contains(regexprep(txt20,'\s+',' '),'so it is square; it is being read as'))
 wstate=warning('query','VFIToolkit:SquarePathEntry');
 fprintf('Uncertain FHorz square entry: and the warning is on again afterwards, should be one: %i \n',strcmp(wstate.state,'on'))
 

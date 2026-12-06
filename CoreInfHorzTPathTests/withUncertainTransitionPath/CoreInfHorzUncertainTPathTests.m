@@ -30,9 +30,11 @@
 % doPart(12): a semi-exogenous state on the tree: identical regimes (nod1 z, d1 z, nod1 noz, GI), a sure switch and
 %            local consistency with a probfindjob that depends on S, general eqm against TransitionPath_InfHorz and on an
 %            absorbing tree, and the refusals that remain with it
+% doPart(13): _tminus1 in the ReturnFn (the value at the parent node) and _Etplus1 in the discount factor (the expectation
+%            at the node), every node against its one-step rebuild; general eqm with a ReturnFn lag; refusals
 %
 % Parts are independent: the setup and the addpaths sit OUTSIDE the if-blocks.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output
 if ~exist('../TestOutput','dir')
@@ -129,6 +131,12 @@ end
 if doPart(12)==1
     fprintf('\n===== doPart(12): a semi-exogenous state on the tree =====\n')
     output=UncertainTPath_Semiz(T,PricePath,ParamPath,n_d_semiz,n_d2_semiz,n_a,n_a_GE,n_z,d_grid_semiz,d2_grid_semiz,a_grid,a_grid_GE,z_grid,pi_z,Params,DiscountFactorParamNames,transpathoptionsbaseline,vfoptionsbaseline_semiz,simoptionsbaseline_semiz);
+end
+
+%% ===== doPart(13): _tminus1 in the ReturnFn and _Etplus1 in the discount factor =====
+if doPart(13)==1
+    fprintf('\n===== doPart(13): _tminus1 in the ReturnFn and _Etplus1 in the discount factor on the tree =====\n')
+    output=UncertainTPath_ReturnFnLags(T,rS,wS,n_a,n_z,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,transpathoptionsbaseline);
 end
 
 %% One verdict for the whole run

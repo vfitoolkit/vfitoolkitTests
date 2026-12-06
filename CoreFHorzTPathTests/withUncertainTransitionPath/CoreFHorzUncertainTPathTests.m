@@ -32,9 +32,11 @@
 % doPart(14): local search with a semi-exogenous state on the tree (shooting, Anderson, fastOLG=2), the given-price
 %            commands with it, and the internal reference option of ValueFnOnTransPath_Case1_FHorz with it (reference
 %            conditional on (d1,d2))
+% doPart(15): _tminus1 in the ReturnFn (the value at the parent node) and _Etplus1 in the discount factor (the expectation
+%            at the node), every node against its one-step rebuild; general eqm with a ReturnFn lag; refusals
 %
 % Parts are independent: the setup and the addpaths sit OUTSIDE the if-blocks.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output
 if ~exist('../TestOutput','dir')
@@ -142,6 +144,12 @@ end
 if doPart(14)==1
     fprintf('\n===== doPart(14): local search with a semi-exogenous state on the tree =====\n')
     output=UncertainTPathFHorz_LocalSearchSemiz(T,PricePath,ParamPath,n_d_semiz,n_d2_semiz,n_a,n_z,N_j,d_grid_semiz,d2_grid_semiz,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,vfoptionsbaseline,simoptionsbaseline);
+end
+
+%% ===== doPart(15): _tminus1 in the ReturnFn and _Etplus1 in the discount factor =====
+if doPart(15)==1
+    fprintf('\n===== doPart(15): _tminus1 in the ReturnFn and _Etplus1 in the discount factor on the tree =====\n')
+    output=UncertainTPathFHorz_ReturnFnLags(T,rS,wS,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline);
 end
 
 %% One verdict for the whole run

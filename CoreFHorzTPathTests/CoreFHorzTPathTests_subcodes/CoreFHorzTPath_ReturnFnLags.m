@@ -392,14 +392,16 @@ try
 catch ME
     err(6)=contains(ME.message,'cannot be used in the ReturnFn or discount factor');
 end
-% (K7) not yet on an uncertain transition path
+% (K7) on an uncertain transition path the ReturnFn can use _tminus1 (the parent node, see CoreFHorzUncertainTPathTests
+% doPart(15)) but, as everywhere, not _tplus1
 pi_SK=[0.75,0.25;0,1]; T1K=2; T2K=4;
 PricePathU.r=[PricePath.r; PricePath.r];
 ParamPathU.w=[ParamPath.w; ParamPath.w];
+ReturnFnK=@(aprime,a,z,r_tplus1,w,kappa_j,sigma,agej,Jr,pension) ReturnFn_nod_z_noe_nosemiz(aprime,a,z,r_tplus1,w,kappa_j,sigma,agej,Jr,pension);
 try
-    ValueFnOnUncertainTransPath_FHorz(PricePathU, ParamPathU, T, T1K, T2K, pi_SK, 1, struct('S1',V_finalB,'S2',V_finalB), struct('S1',Policy_finalB,'S2',Policy_finalB), Params, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, pi_z, DiscountFactorParamNames, ReturnFnLB, transpathoptionsV, vfoptions);
+    ValueFnOnUncertainTransPath_FHorz(PricePathU, ParamPathU, T, T1K, T2K, pi_SK, 1, struct('S1',V_finalB,'S2',V_finalB), struct('S1',Policy_finalB,'S2',Policy_finalB), Params, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, pi_z, DiscountFactorParamNames, ReturnFnK, transpathoptionsV, vfoptions);
 catch ME
-    err(7)=contains(ME.message,'is not yet implemented on an uncertain transition path');
+    err(7)=contains(ME.message,'ReturnFn cannot use _tplus1 inputs');
 end
 % (K8) not yet with an experience asset (its backward loops are its own copies). Refused before the experience asset is solved,
 % so V_final and Policy_final only need to exist.
@@ -436,7 +438,7 @@ fprintf('ReturnFn lags (K3) a ReturnFn _tminus1 without its initial value is ref
 fprintf('ReturnFn lags (K4) a ReturnFn _tminus1 of an aggregate variable is refused, should be one: %i \n',err(4))
 fprintf('ReturnFn lags (K5) a discount factor _tplus1 of a name not on the path is refused, should be one: %i \n',err(5))
 fprintf('ReturnFn lags (K6) a ReturnFn _tminus1 of a stockvar is refused, should be one: %i \n',err(6))
-fprintf('ReturnFn lags (K7) a ReturnFn _tminus1 on an uncertain transition path is refused, should be one: %i \n',err(7))
+fprintf('ReturnFn lags (K7) a ReturnFn _tplus1 on an uncertain transition path is refused, should be one: %i \n',err(7))
 fprintf('ReturnFn lags (K8) a ReturnFn _tminus1 with an experience asset is refused, should be one: %i \n',err(8))
 fprintf('ReturnFn lags (K9) a ReturnFn _tminus1 with quasi-hyperbolic discounting is refused, should be one: %i \n',err(9))
 fprintf('ReturnFn lags (K10) a ReturnFn _tminus1 with Jacobianmethod=LudwigStationary is refused, should be one: %i \n',err(10))
