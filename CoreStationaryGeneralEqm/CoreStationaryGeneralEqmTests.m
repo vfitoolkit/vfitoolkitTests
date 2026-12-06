@@ -74,6 +74,9 @@
 %              system's Gauss-Newton step. Three solves, ~6 min]
 % doPart(19): FHorz general eqm eqns and prices that depend on age (GE_by_age), age weights as a general eqm price,
 %             and a CustomModelStats age profile [added 2026-12-03; its own small model, shooting, Anderson, lsqnonlin]
+% doPart(20): FHorz PType: GE_by_age with and without GEptype, prices N_j-by-1 (by ptype), age weights as a general eqm
+%             price by ptype, a pooled CustomModelStats [added 2026-12-04; the model of doPart(19), identical types vs
+%             without permanent types, GEptype+GE_by_age vs solo solves, shooting and Anderson]
 %
 % CUT FROM ABOUT 25 HOURS, 2026-10-09 (the 2026-10-08 full run took that long). CMA-ES runs in doPart(4)
 % only; InfHorz Anderson Type-I is capped at 500 iterations in doPart(2); FHorz shooting factors retuned
@@ -88,7 +91,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output
 if ~exist('./TestOutput','dir')
@@ -391,6 +394,12 @@ if doPart(19)==1
     fprintf('\n===== doPart(19): FHorz general eqm eqns and prices that depend on age =====\n')
     output12=CoreStationaryGE_FHorz_GEbyage();
 end % doPart(19): FHorz general eqm eqns and prices that depend on age
+
+%% ===== doPart(20): FHorz PType general eqm eqns and prices that depend on age =====
+if doPart(20)==1
+    fprintf('\n===== doPart(20): FHorz PType general eqm eqns and prices that depend on age =====\n')
+    output13=CoreStationaryGE_FHorz_PType_GEbyage();
+end % doPart(20): FHorz PType general eqm eqns and prices that depend on age
 
 
 %% One verdict for the whole run

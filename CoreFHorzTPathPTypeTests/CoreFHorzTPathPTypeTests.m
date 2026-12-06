@@ -45,6 +45,11 @@
 %   13:  an experience asset (with its aprimeFn parameter on the ParamPath), an experience asset that depends
 %        on z (with z varying over the path) and the grid interpolation layer, one ptype each, against solo
 %        solves: value fn, agent dist, aggregates, stats and general eqm by ptype.
+%   16:  general eqm eqns that depend on age (transpathoptions.GE_by_age), alone and with GEptype, the age weights as a
+%        price (common, and by ptype), and transpathoptions.CustomModelStats (one call per period on every ptype): N_i=1
+%        and identical types against the solver without permanent types, two different types against solo solves and
+%        against the standalone PType commands; and multiple reveal with a reveal that brings no news (initial values
+%        for _tminus1, and a price N_j-by-T by ptype, carried across the reveals).
 %   17:  _tminus1 in the ReturnFn and _tplus1 in the discount factor, with initial values by ptype and the ReturnFn
 %        and discount factor by ptype: ValueFnOnTransPath_Case1_FHorz_PType vs the shifts written by hand and vs solo
 %        solves, TransitionPath_Case1_FHorz_PType (GEptype) vs solo solves; refusals by name, including MixHorz.
@@ -82,6 +87,7 @@
 % doPart(13): experience assets and grid interpolation by ptype (no figures)
 % doPart(14): a ptype with no applicable FnsToEvaluate: AggVars, AllStats, LifeCycleProfiles on the path (no figures)
 % doPart(15): constraints on the prices (constrainpositive, constrain0to1, constrainAtoB), shooting and Anderson (no figures)
+% doPart(16): GE_by_age (with GEptype), age weights on the PricePath (by ptype), CustomModelStats, and multiple reveal with them (no figures)
 % doPart(17): _tminus1 in the ReturnFn and _tplus1 in the discount factor, by ptype; and the MixHorz refusals (no figures)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
@@ -272,6 +278,13 @@ if doPart(15)==1
     fprintf('\n===== doPart(15): constraints on the prices (no figures) =====\n')
     output=CoreFHorzTPathPType_constraints(T,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline);
 end % doPart(15): constraints on the prices (no figures)
+
+%% ===== doPart(16): GE_by_age, age weights on the PricePath, CustomModelStats (no figures) =====
+if doPart(16)==1
+    fprintf('\n===== doPart(16): GE_by_age, age weights on the PricePath, CustomModelStats (no figures) =====\n')
+    output=CoreFHorzTPathPType_GEbyage_CustomModelStats(T,PricePath,ParamPath,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,1);
+    output=CoreFHorzTPathPType_GEbyage_CustomModelStats(T,PricePath,ParamPath,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,0);
+end % doPart(16): GE_by_age, age weights on the PricePath, CustomModelStats (no figures)
 
 %% ===== doPart(17): _tminus1 in the ReturnFn and _tplus1 in the discount factor, by ptype =====
 if doPart(17)==1
