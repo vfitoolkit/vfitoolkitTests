@@ -1,9 +1,9 @@
 function output=EstimFHorzMLEAltEndo_ExpAssetu_Refusals(n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,ReturnFn,jequaloneDist,vfoptions,simoptions)
 % doPart(5): inputs that must be refused, each with its intended message.
 % LogLikelihood_FHorz: a tiny hand-built experienceassetu model (a1 and H, hours, no z, N_j=4); every case first runs the valid
-% baseline, then changes one thing. The endogenous states not yet implemented are refused one by one (the set the toolkit refuses:
-% experienceasset, experienceassete, experienceassetz, experienceassetze, experienceassetsemiz, riskyasset, residualasset,
-% inheritanceasset, and semi-exogenous states).
+% baseline, then changes one thing. Two experience assets together, and experienceassetz/e/ze without the shock they use, are
+% refused; the endogenous states not yet implemented are refused one by one (the set the toolkit refuses: experienceassetsemiz,
+% riskyasset, residualasset, inheritanceasset, and semi-exogenous states).
 % EstimateLifeCycleModel_MaximumLikelihood: the bank's model with the options made inconsistent (it refuses before solving anything).
 % Each case prints 1-errok, so a case that does NOT error (or errors with a different message) fails.
 
@@ -36,12 +36,12 @@ fprintf('Refusals: the valid baseline runs, LogL=%.4f (informational) \n',gather
 
 errcases={'no aprimeFn','no n_u','no u_grid','no pi_u','experienceassetu=3','experienceassetu more than length(n_a)', ...
     'grid interpolation layer with no standard endogenous state','experienceasset together with experienceassetu', ...
-    'experienceassete','experienceassetz','experienceassetze','experienceassetsemiz','riskyasset','residualasset','inheritanceasset', ...
+    'experienceassete with no e','experienceassetz with no z','experienceassetze with no z or e','experienceassetsemiz','riskyasset','residualasset','inheritanceasset', ...
     'semi-exogenous state'};
 errmsgs={'you must define simoptions.aprimeFn','you must define simoptions.n_u','you must define simoptions.u_grid','you must define simoptions.pi_u', ...
     'can be 1 or 2','more than the number of endogenous states','cannot use the grid interpolation layer', ...
-    'simoptions.experienceasset is not yet implemented', ...
-    'simoptions.experienceassete is not yet implemented','simoptions.experienceassetz is not yet implemented','simoptions.experienceassetze is not yet implemented', ...
+    'only one of the experience assets', ...
+    'need an iid shock e','need a Markov shock z','need a Markov shock z', ...
     'simoptions.experienceassetsemiz is not yet implemented','simoptions.riskyasset is not yet implemented','simoptions.residualasset is not yet implemented', ...
     'simoptions.inheritanceasset is not yet implemented','semi-exogenous states are not yet implemented'};
 for ee=1:length(errcases)
@@ -64,11 +64,11 @@ for ee=1:length(errcases)
         case 8
             simo.experienceasset=1;
         case 9
-            simo=struct(); simo.experienceassete=1;
+            simo.experienceassetu=0; simo.experienceassete=1;
         case 10
-            simo=struct(); simo.experienceassetz=1;
+            simo.experienceassetu=0; simo.experienceassetz=1;
         case 11
-            simo=struct(); simo.experienceassetze=1;
+            simo.experienceassetu=0; simo.experienceassetze=1;
         case 12
             simo=struct(); simo.experienceassetsemiz=1;
         case 13
