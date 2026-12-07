@@ -38,7 +38,7 @@ doPart=[1,1];
 diary ./TestOutput/CoreInfHorzTPathAlgoTestsdiary.txt
 fprintf('CoreInfHorzTPathAlgoTests, run started %s, doPart=[%s] \n',char(datetime('now')),sprintf('%i',doPart))
 
-addpath('../../SharedSubcodes/') % CoreSummary, shared by the Core banks
+addpath('../../../SharedSubcodes/') % CoreSummary, shared by the Core banks
 addpath('./CoreInfHorzTPathAlgoTests_subcodes/')
 addpath('../CoreInfHorzTPathTests_Setup/')
 addpath('../CoreInfHorzTPath_ReturnFns/')

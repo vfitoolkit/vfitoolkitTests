@@ -47,7 +47,7 @@ diary ../TestOutput/CoreInfHorzUncertainTPathTestsdiary.txt
 fprintf('CoreInfHorzUncertainTPathTests, run started %s, doPart=[%s] \n',char(datetime('now')),sprintf('%i',doPart))
 
 %%
-addpath('../../SharedSubcodes/') % CoreSummary, shared by the Core banks
+addpath('../../../SharedSubcodes/') % CoreSummary, shared by the Core banks
 addpath('../CoreInfHorzTPathTests_Setup/')
 addpath('../CoreInfHorzTPath_ReturnFns/')
 addpath('./withUncertainTransitionPath_subcodes/')

@@ -69,6 +69,12 @@ How to read the *latest evidence* column:
 
 ### Transition paths (FHorz and InfHorz)
 
+All of these banks now live in **`TransitionPaths/`**, together with the four transition-path
+proposal notes. They were moved there on 2026-12-08, and every `addpath` to `SharedSubcodes` gained one
+extra `../`. Paths between the transition-path banks were already relative to each other and did not
+change. `RunTPathBanks.m` stays at the top of `vfitoolkitTests/`; its bank list now starts each path
+with `TransitionPaths/`.
+
 The `check sites` column counts `fprintf` lines containing `should be` in the bank's own files.
 This is a static count: a check inside a loop runs more than once.
 

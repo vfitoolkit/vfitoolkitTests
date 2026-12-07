@@ -38,7 +38,7 @@ diary ./TestOutput/CoreFHorzTPathExpAssetTestsdiary.txt
 fprintf('CoreFHorzTPathExpAssetTests, run started %s, doPart=[%s] \n',char(datetime('now')),sprintf('%i',doPart))
 
 %%
-addpath('../SharedSubcodes/') % CoreSummary, shared by the Core banks
+addpath('../../SharedSubcodes/') % CoreSummary, shared by the Core banks
 addpath('./CoreFHorzTPathExpAssetTests_subcodes/')
 addpath('./CoreFHorzTPathExpAssetTests_Setup/')
 addpath('./CoreFHorzTPathExpAsset_ReturnFns/')
