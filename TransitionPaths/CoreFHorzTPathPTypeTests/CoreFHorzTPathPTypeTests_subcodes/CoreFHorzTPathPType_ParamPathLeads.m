@@ -110,25 +110,16 @@ for ii=1:N_i
     fprintf('FHorz PType ParamPath _tplus1 (3), type %s: LifeCycleProfiles_TransPath_PType, the Mean of x with bX_tplus1 vs with the shifted path, this should be zero: %.3e \n',nm,max([max(abs(gather(LCP_L.x.(nm).initialages.Mean(:))-gather(LCP_O.x.(nm).initialages.Mean(:)))),max(abs(gather(LCP_L.x.(nm).bornduringtranstion.Mean(:))-gather(LCP_O.x.(nm).bornduringtranstion.Mean(:))))]))
 end
 
-%% (4) Refusals of _tplus1 of an aggregate with permanent types (GE eqns: until stage 6c; FnsToEvaluate: always)
-errR=zeros(1,2);
-GeneralEqmEqnsR.CapitalMarket=@(r,assets_tplus1) r-0.02-0.01*assets_tplus1;
-transpathoptionsR=transpathoptions;
-transpathoptionsR.finalvalues.assets=1;
-try
-    TransitionPath_Case1_FHorz_PType(PricePath_PT, ParamPathP, T, V_final_PT, AgentDist_initial_PT, jequaloneDist, n_d, n_a, n_z, N_j, Names_i, d_grid,a_grid,z_grid, pi_z, ReturnFn, FnsToEvaluateU, GeneralEqmEqnsR, Params_PT, DiscountFactorParamNames, AgeWeightParamNames, PTypeDistParamNames, transpathoptionsR, simoptions, vfoptions);
-catch ME
-    errR(1)=contains(ME.message,'_tplus1 of an aggregate is not yet implemented for transition paths with permanent types');
-end
+%% (4) Refusal of _tplus1 of an aggregate in FnsToEvaluate, with permanent types (GE eqns: see CoreFHorzTPathPType_AggVarsLeads)
+errR=0;
 FnsToEvaluateR=FnsToEvaluateU;
 FnsToEvaluateR.y=@(aprime,a,z,assets_tplus1) assets_tplus1*a;
 try
     EvalFnOnTransPath_AllStats_Case1_FHorz_PType(FnsToEvaluateR, AgentDistPath_PT, PolicyPath_PT, PricePath_PT, ParamPathP, Params_PT, T, n_d, n_a, n_z, N_j, Names_i, d_grid, a_grid,z_grid, transpathoptions_sa, simoptions);
 catch ME
-    errR(2)=contains(ME.message,'FnsToEvaluate cannot use assets_tplus1');
+    errR=contains(ME.message,'FnsToEvaluate cannot use assets_tplus1');
 end
-fprintf('FHorz PType aggregate _tplus1 (4): assets_tplus1 in the GE eqns is refused with permanent types, should be one: %i \n',errR(1))
-fprintf('FHorz PType aggregate _tplus1 (4): a FnsToEvaluate using assets_tplus1 is refused by EvalFnOnTransPath_AllStats_PType, should be one: %i \n',errR(2))
+fprintf('FHorz PType aggregate _tplus1 (4): a FnsToEvaluate using assets_tplus1 is refused by EvalFnOnTransPath_AllStats_PType, should be one: %i \n',errR)
 
 output=struct();
 
