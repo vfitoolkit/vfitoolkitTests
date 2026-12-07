@@ -89,6 +89,7 @@
 % doPart(15): constraints on the prices (constrainpositive, constrain0to1, constrainAtoB), shooting and Anderson (no figures)
 % doPart(16): GE_by_age (with GEptype), age weights on the PricePath (by ptype), CustomModelStats, and multiple reveal with them (no figures)
 % doPart(17): _tminus1 in the ReturnFn and _tplus1 in the discount factor, by ptype; and the MixHorz refusals (no figures)
+% doPart(18): _tplus1 of a ParamPath parameter (common and by ptype) in FnsToEvaluate and GeneralEqmEqns vs solo; AllStats and LifeCycleProfiles (no figures)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -97,7 +98,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -293,6 +294,12 @@ if doPart(17)==1
     % ptype, fastOLG=0/1 and GI; then the refusals, including the MixHorz ones. See the header of the subcode.
     output=CoreFHorzTPathPType_ReturnFnLags(T,PricePath,ParamPath,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames);
 end % doPart(17): _tminus1 in the ReturnFn and _tplus1 in the discount factor, by ptype
+
+%% ===== doPart(18): _tplus1 of a ParamPath parameter =====
+if doPart(18)==1
+    fprintf('\n===== doPart(18): _tplus1 of a ParamPath parameter in FnsToEvaluate and GeneralEqmEqns, by ptype =====\n')
+    output=CoreFHorzTPathPType_ParamPathLeads(T,PricePath,ParamPath,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames);
+end % doPart(18): _tplus1 of a ParamPath parameter
 
 % All looks good!
 

@@ -35,6 +35,7 @@
 % doPart(19): localsearch with two endogenous states, the value fn step (no figures)
 % doPart(20): localsearch with two endogenous states inside a general eqm transition path: shooting, Anderson, fastOLG=2 (no figures)
 % doPart(21): _tminus1 in the ReturnFn and _tplus1 in the discount factor (no figures)
+% doPart(22): _tplus1 of a ParamPath parameter in FnsToEvaluate, GeneralEqmEqns and intermediateEqns (no figures)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -43,7 +44,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -420,6 +421,12 @@ if doPart(21)==1
     addpath('./CoreFHorzTPath_ReturnFns/Semiz_ReturnFns/') % the semiz model in (E); also added inside doPart(3), but parts are independent
     output=CoreFHorzTPath_ReturnFnLags(T,PricePath,ParamPath,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,vfoptionsbaseline,simoptionsbaseline,n_d2_semiz,d2_grid_semiz);
 end % doPart(21): _tminus1 in the ReturnFn and _tplus1 in the discount factor
+
+%% ===== doPart(22): _tplus1 of a ParamPath parameter =====
+if doPart(22)==1
+    fprintf('\n===== doPart(22): _tplus1 of a ParamPath parameter in FnsToEvaluate, GeneralEqmEqns and intermediateEqns =====\n')
+    output=CoreFHorzTPath_ParamPathLeads(T,PricePath,ParamPath,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline);
+end % doPart(22): _tplus1 of a ParamPath parameter
 
 %% Done! Damn that was a lot of tests. Glad that is over.
 

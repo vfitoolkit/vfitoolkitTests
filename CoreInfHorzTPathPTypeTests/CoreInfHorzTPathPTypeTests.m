@@ -56,11 +56,12 @@
 % doPart(7): GE with _tminus1/_tplus1 by ptype vs solo solves (no figures)
 % doPart(8): constraints on the prices (no figures)
 % doPart(9): ReturnFn _tminus1 and discount factor _tplus1 by ptype vs hand-shifted and solo (no figures)
+% doPart(10): _tplus1 of a ParamPath parameter (common and by ptype) in FnsToEvaluate and GeneralEqmEqns vs solo (no figures)
 %
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output
 if ~exist('./TestOutput','dir')
@@ -161,6 +162,12 @@ if doPart(9)==1
     fprintf('\n===== doPart(9): ReturnFn _tminus1 and discount factor _tplus1 by ptype =====\n')
     output=CoreInfHorzTPathPType_ReturnFnLags(T,PricePath,ParamPath,n_a,n_z,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames);
 end % doPart(9): ReturnFn _tminus1 and discount factor _tplus1 by ptype
+
+%% ===== doPart(10): _tplus1 of a ParamPath parameter =====
+if doPart(10)==1
+    fprintf('\n===== doPart(10): _tplus1 of a ParamPath parameter in FnsToEvaluate and GeneralEqmEqns, by ptype =====\n')
+    output=CoreInfHorzTPathPType_ParamPathLeads(T,PricePath,ParamPath,n_a,n_z,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames);
+end % doPart(10): _tplus1 of a ParamPath parameter
 
 %% One verdict for the whole run
 % The bank prints a lot of checks; this reads the diary back and says plainly whether the run

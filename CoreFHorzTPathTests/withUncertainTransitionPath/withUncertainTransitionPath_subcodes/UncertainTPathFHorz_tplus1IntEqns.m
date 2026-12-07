@@ -31,6 +31,8 @@ function output=UncertainTPathFHorz_tplus1IntEqns(T,n_a,n_z,N_j,a_grid,z_grid,pi
 %       Dnext=1/Rnext, in a condition ql-Dnext: at a branching node it holds in expectation over the children (by
 %       hand), which differs from the condition at the expected r (the DISCRIMINATOR); the chain also tests that an
 %       intermediate eqn that uses another one that uses _tplus1 is evaluated per child
+% STAGE 6a (2026-12-07): _tplus1 of a ParamPath parameter. In (d) the condition LeadA uses firmA_tplus1, by hand per child;
+%   (k) firmA_tplus1 in a FnsToEvaluate, EvalFnOnUncertainTransPath_AggVars_FHorz: the aggregate given each child
 % Two shooting solves stop at different iterations, so they are held to 10 times toleranceGEprices, as in
 % UncertainTPathFHorz_GE.
 
@@ -215,17 +217,22 @@ fprintf('Uncertain FHorz _tplus1 (c): for information, %i iterations, price dist
 GeneralEqmEqnsD=GeneralEqmEqns;
 GeneralEqmEqnsD.AssetLinear=@(ql,q,r,K) ql-0.96*(r*K+q);
 GeneralEqmEqnsD.Lag=@(Kl,K,r,firmA) Kl-(K+r*firmA);
+GeneralEqmEqnsD.LeadA=@(Al,K,firmA) Al-K*firmA;
 GeneralEqmEqns_TransitionD=GeneralEqmEqns_Transition;
 GeneralEqmEqns_TransitionD.AssetLinear=@(ql,D,q_tplus1) ql-0.96*(D+q_tplus1);
 GeneralEqmEqns_TransitionD.Lag=@(Kl,K_tminus1,r_tminus1,firmA_tminus1) Kl-(K_tminus1+r_tminus1*firmA_tminus1);
+% LeadA: _tplus1 of a ParamPath parameter (firmA depends on S, so the children of a branching node have different firmA)
+GeneralEqmEqns_TransitionD.LeadA=@(Al,K,firmA_tplus1) Al-K*firmA_tplus1;
 ParamsD=Params;
 ParamsD.ql=0.96*(Params.r*K0+K0);
 ParamsD.Kl=K0+Params.r*Params.firmA;
+ParamsD.Al=K0*Params.firmA;
 PricePathShaperD=PricePathShaper;
 PricePathShaperD.ql=PricePathShaper.q;
 PricePathShaperD.Kl=PricePathShaper.q;
+PricePathShaperD.Al=PricePathShaper.q;
 transpathoptionsD=transpathoptions;
-transpathoptionsD.GEnewprice3.howtoupdate=[howtoupdate; {'AssetLinear','ql',0,1; 'Lag','Kl',0,1}];
+transpathoptionsD.GEnewprice3.howtoupdate=[howtoupdate; {'AssetLinear','ql',0,1; 'Lag','Kl',0,1; 'LeadA','Al',0,1}];
 transpathoptionsD.maxiter=1;
 transpathoptionsD.initialvalues.K=K0;
 transpathoptionsD.initialvalues.r=Params.r;
@@ -233,6 +240,7 @@ transpathoptionsD.initialvalues.firmA=Params.firmA;
 PricePathTree0=PricePathTreeC;
 PricePathTree0.ql=0.96*(PricePathTreeC.r.*AggC.K.Mean+PricePathTreeC.q);
 PricePathTree0.Kl=AggC.K.Mean+0.01;
+PricePathTree0.Al=AggC.K.Mean.*ParamPathNodesC.firmA+0.01;
 kS2=childrenkb(TreeC.nodeS(childrenkb)==2);
 PricePathTree0.r(kS2)=PricePathTree0.r(kS2)+0.05;
 PricePathTree0.q(kS2)=1.5*PricePathTree0.q(kS2);
@@ -241,7 +249,7 @@ transpathoptionsD.PricePathTree0=PricePathTree0;
 fprintf('Uncertain FHorz _tplus1 (d): maxiter=1 returns the prices it evaluated, this should be zero: %.3e \n',max([max(abs(PricePathTreeD.r(notlastC)-PricePathTree0.r(notlastC))),max(abs(PricePathTreeD.q(notlastC)-PricePathTree0.q(notlastC)))]))
 AggD=SummaryD.AggVarsTree;
 DgivenD=SummaryD.AggVarsGivenChildTree.D;
-handAsset=zeros(1,nNodesC); handLinear=zeros(1,nNodesC); handLag=zeros(1,nNodesC);
+handAsset=zeros(1,nNodesC); handLinear=zeros(1,nNodesC); handLag=zeros(1,nNodesC); handLead=zeros(1,nNodesC);
 for kk=1:nNodesC
     q=PricePathTreeD.q(kk); ql=PricePathTreeD.ql(kk);
     if TreeC.nodenchild(kk)==0
@@ -258,6 +266,7 @@ for kk=1:nNodesC
     for cc=1:length(children)
         handAsset(kk)=handAsset(kk)+wc(cc)*GeneralEqmEqns_TransitionD.AssetPrice(q,Dc(cc),PricePathTreeD.q(children(cc)),PricePathTreeD.r(children(cc)));
         handLinear(kk)=handLinear(kk)+wc(cc)*GeneralEqmEqns_TransitionD.AssetLinear(ql,Dc(cc),PricePathTreeD.q(children(cc)));
+        handLead(kk)=handLead(kk)+wc(cc)*GeneralEqmEqns_TransitionD.LeadA(PricePathTreeD.Al(kk),AggD.K.Mean(kk),ParamPathNodesC.firmA(children(cc)));
     end
     parentnode=TreeC.nodeparent(kk);
     if parentnode>0
@@ -269,6 +278,8 @@ end
 fprintf('Uncertain FHorz _tplus1 (d): AssetPrice, the expectation over the children by hand is the one reported, this should be zero: %.3e \n',max(abs(handAsset-SummaryD.GEcondnTree.AssetPrice)))
 fprintf('Uncertain FHorz _tplus1 (d): AssetLinear, the same, this should be zero: %.3e \n',max(abs(handLinear-SummaryD.GEcondnTree.AssetLinear)))
 fprintf('Uncertain FHorz _tplus1 (d): Lag, _tminus1 of K, r and firmA are the parent node''s (initialvalues at the period 1 node), this should be zero: %.3e \n',max(abs(handLag-SummaryD.GEcondnTree.Lag)))
+fprintf('Uncertain FHorz _tplus1 (d): LeadA, firmA_tplus1 (a ParamPath parameter) is the child''s, in expectation over the children, this should be zero: %.3e \n',max(abs(handLead-SummaryD.GEcondnTree.LeadA)))
+fprintf('Uncertain FHorz _tplus1 (d): for scale, the children of the first branching node have firmA differing by, should NOT be zero: %.3e \n',abs(diff(ParamPathNodesC.firmA(childrenkb))))
 % The discriminator, at the first branching node: the condition at the expected prices (and expected D)
 wkb=reshape(TreeC.nodecondprob(childrenkb),1,[]);
 EqD=sum(wkb.*PricePathTreeD.q(childrenkb));
@@ -355,13 +366,13 @@ FnsToEvaluateE.Dlag=@(aprime,a,z,D_tminus1) D_tminus1;
 tpE=transpathoptionsbaseline; tpE.initialvalues.D=Params.r*K0;
 try; EvalFnOnUncertainTransPath_AggVars_FHorz(FnsToEvaluateE, SummaryC.AgentDistPathTree, SummaryC.PolicyPathTree, PricePathTreeC, ParamPathC, Params, T, T1, T2, pi_SC, 1, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, tpE, simoptions); catch ME; err(4)=contains(ME.message,'D_tminus1 is used, but FnsToEvaluate.D uses _tplus1'); end
 FnsToEvaluateE=FnsToEvaluate0;
-FnsToEvaluateE.Anext=@(aprime,a,z,firmA_tplus1) firmA_tplus1*a;
-try; EvalFnOnUncertainTransPath_AggVars_FHorz(FnsToEvaluateE, SummaryC.AgentDistPathTree, SummaryC.PolicyPathTree, PricePathTreeC, ParamPathC, Params, T, T1, T2, pi_SC, 1, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, transpathoptionsbaseline, simoptions); catch ME; err(5)=contains(ME.message,'_tplus1 input that is NOT a price'); end
+FnsToEvaluateE.Anext=@(aprime,a,z,sigma_tplus1) sigma_tplus1*a; % sigma is neither a price nor a ParamPath parameter (firmA_tplus1 is allowed since stage 6a, see (k))
+try; EvalFnOnUncertainTransPath_AggVars_FHorz(FnsToEvaluateE, SummaryC.AgentDistPathTree, SummaryC.PolicyPathTree, PricePathTreeC, ParamPathC, Params, T, T1, T2, pi_SC, 1, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, transpathoptionsbaseline, simoptions); catch ME; err(5)=contains(ME.message,'NEITHER a price NOR a ParamPath parameter'); end
 fprintf('Uncertain FHorz _tplus1 (g): transpathoptions.stockvars is refused by name (not yet), should be one: %i \n',err(1))
 fprintf('Uncertain FHorz _tplus1 (g): a _tminus1 in the conditions without transpathoptions.initialvalues is refused by name, should be one: %i \n',err(2))
 fprintf('Uncertain FHorz _tplus1 (g): D_tminus1 in the conditions, with D a FnsToEvaluate that uses _tplus1, is refused by name, should be one: %i \n',err(3))
 fprintf('Uncertain FHorz _tplus1 (g): the same in FnsToEvaluate, by EvalFnOnUncertainTransPath_AggVars_FHorz, should be one: %i \n',err(4))
-fprintf('Uncertain FHorz _tplus1 (g): _tplus1 of a parameter is refused by name, should be one: %i \n',err(5))
+fprintf('Uncertain FHorz _tplus1 (g): _tplus1 of a name that is neither a price nor a ParamPath parameter is refused by name, should be one: %i \n',err(5))
 
 %% (h) Output Y as an intermediate eqn, on the model without q
 howtoupdate0={'CapitalMarket','r',0,0.1; 'LabourMarket','w',0,0.1};
@@ -457,6 +468,28 @@ for kk=1:nNodesC
     GEhandJ(kk)=GeneralEqmEqnsI.CapitalMarket(PricePathTreeJ.r(kk),Y,K,Params.firmalpha,Params.firmdelta);
 end
 fprintf('Uncertain FHorz intermediate (j): and CapitalMarket, with Y at the node, by hand is the one reported, this should be zero: %.3e \n',max(abs(GEhandJ-SummaryJ.GEcondnTree.CapitalMarket)))
+
+%% (k) _tplus1 of a ParamPath parameter in FnsToEvaluate (stage 6a), EvalFnOnUncertainTransPath_AggVars_FHorz on the tree of (c)
+% Anext=firmA_tplus1*a: given the child c, the node's aggregate of a (K, the same aggregation, age weights included)
+% times c's firmA. firmA depends on S, so the children of a branching node differ.
+FnsToEvaluateK=FnsToEvaluate0;
+FnsToEvaluateK.Anext=@(aprime,a,z,firmA_tplus1) firmA_tplus1*a;
+[AggK,AggGivenChildK]=EvalFnOnUncertainTransPath_AggVars_FHorz(FnsToEvaluateK, SummaryC.AgentDistPathTree, SummaryC.PolicyPathTree, PricePathTreeC, ParamPathC, Params, T, T1, T2, pi_SC, 1, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, transpathoptionsbaseline, simoptions);
+handA=0;
+for kk=find(TreeC.nodenchild>0)'
+    children=TreeC.nodefirstchild(kk)+(0:TreeC.nodenchild(kk)-1);
+    for cc=children
+        handA=max(handA,abs(AggGivenChildK.Anext(cc)-ParamPathNodesC.firmA(cc)*AggK.K.Mean(kk)));
+    end
+end
+fprintf('Uncertain FHorz _tplus1 (k): firmA_tplus1 in a FnsToEvaluate, the aggregate given each child is the child''s firmA times the node''s K, this should be zero: %.3e \n',handA)
+expA=0;
+for kk=branchingC
+    children=TreeC.nodefirstchild(kk)+(0:TreeC.nodenchild(kk)-1);
+    expA=max(expA,abs(AggK.Anext.Mean(kk)-sum(reshape(TreeC.nodecondprob(children),1,[]).*AggGivenChildK.Anext(children))));
+end
+fprintf('Uncertain FHorz _tplus1 (k): at every branching node the aggregate is the expectation over the children, this should be zero: %.3e \n',expA)
+fprintf('Uncertain FHorz _tplus1 (k): for scale, given the two children of the first branching node the aggregate differs by, should NOT be zero: %.3e \n',abs(diff(AggGivenChildK.Anext(childrenkb))))
 
 output=struct();
 
