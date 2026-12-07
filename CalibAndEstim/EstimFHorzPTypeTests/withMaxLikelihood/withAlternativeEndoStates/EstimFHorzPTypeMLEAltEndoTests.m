@@ -15,7 +15,7 @@
 %   doPart(2): the same (a) and (b), and the alpha discriminator, for experienceasset, experienceassetz and experienceassete
 %   doPart(3): EstimateLifeCycleModel_PType_MaximumLikelihood at the truth (skipestimation=1) with experienceassetu, estimating psi
 %              (common), alpha (by type) and sigma_u (common): LogL, LogLi, the scores vs direct calls in the per-type layout, OPG,
-%              the gradient; the alpha score of each type is not zero
+%              the gradient, at the 1.5% step (eedefault=4); every score is not zero and the OPG is not singular
 %   doPart(4): refusals: the estimator with vfoptions and simoptions disagreeing for one type, and with pi_u missing for one type;
 %              LogLikelihood_FHorz_PType with pi_u missing for one type, and with two kinds of experience asset for one type
 %   doPart(5): EstimateLifeCycleModel_PType_MaximumLikelihood point estimates of psi, alpha by type and sigma_u (CMA-ES from the truth

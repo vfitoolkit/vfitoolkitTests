@@ -7,9 +7,13 @@ function output=EstimFHorzPTypeMLEAltEndo_ExpAssetu_Estimator(n_d,n_a,n_z,N_j,Na
 %   (a) LogL, LogLi and PTypePosterior at the estimate vs direct; the parameter vector vs the truth
 %   (b) the individual log-likelihoods at the reported up/down parameter vectors vs direct, and the scores vs centered differences
 %   (c) OPG=Scores'*Scores, the gradient vs the sum of the scores; the standard errors in the per-type layout vs sqrt(diag(inv(OPG)))
-%   (d) the alpha score of each type is not zero (each type's aprimeFn parameter moves the likelihood)
+%   (d) the score of every parameter is not zero (psi, each type's alpha, sigma_u all move the likelihood), and the OPG is not
+%       singular (rcond)
 % The data: a deterministic panel from the two types' mean profiles (individuals alternate between them), not simulated. Hours are
-% observed (misclassified), so that psi is well identified and the OPG is far from singular.
+% observed (misclassified).
+% The checks are at the epsilon1000000 step (eedefault=4, a 1.5% relative step). The policy is on a grid (hours take three values),
+% so the likelihood is a step function of psi: at the epsilon10000 step (1.5e-4 relative) no hours choice flips, psi's score was
+% exactly zero and the OPG singular (RCOND 7e-26, s.e. of psi 1e11). The 1.5% step crosses flips, so every score is non-zero.
 
 Params.sig_y=0.1; Params.sig_a=0.3; Params.pmis=0.1;
 FnsToEvaluate.earn=@(h,aprime,a,H,z,e,w) w*H*z*e*h;
@@ -60,11 +64,11 @@ Data.earn(2,3)=NaN; Data.assets(5,1)=NaN;
 EstimParamNames={'psi','alpha','sigma_u'};
 estimoptions.verbose=0;
 estimoptions.skipestimation=1;
-estimoptions.eedefault=3; % the checks below are at the epsilon10000 step
+estimoptions.eedefault=4; % the checks below are at the epsilon1000000 step (see the header: at epsilon10000 psi's score is zero)
 [EstimParams,~,estsummary]=EstimateLifeCycleModel_PType_MaximumLikelihood(EstimParamNames,Data,MeasurementError,n_d,n_a,n_z,N_j,Names_i,d_grid,a_grid,z_grid,pi_z,ReturnFn,Params,DiscountFactorParamNames,jequaloneDist,PTypeDistParamNames,[],FnsToEvaluate,estimoptions,vfoptions,simoptions);
 K=4;
 x=[Params.psi; Params.alpha.(Names_i{1}); Params.alpha.(Names_i{2}); Params.sigma_u];
-dc=estsummary.doublechecks.epsilon10000;
+dc=estsummary.doublechecks.epsilon1000000;
 xe=dc.estimparamsvec;
 
 %% (a)
@@ -105,8 +109,10 @@ sdrep=[estsummary.EstimParamsStdDev.psi; estsummary.EstimParamsStdDev.alpha.(Nam
 fprintf('PTypeExpAssetuEstimator (c) EstimParamsStdDev (alpha a structure over the types) vs sqrt(diag(inv(OPG))), this should be zero: %.3e \n',CoreMaxAbs(sdrep-sd))
 fprintf('PTypeExpAssetuEstimator (c) standard errors (OPG): psi %.5f, alpha by type %.5f and %.5f, sigma_u %.5f (informational) \n',sd(1),sd(2),sd(3),sd(4))
 
-%% (d) each type's alpha moves the likelihood
+%% (d) every parameter moves the likelihood; the OPG is not singular
+fprintf('PTypeExpAssetuEstimator (d) largest |score| of psi, this should NOT be zero: %.3e; of sigma_u, this should NOT be zero: %.3e \n',max(abs(S(:,1))),max(abs(S(:,4))))
 fprintf('PTypeExpAssetuEstimator (d) largest |score| of alpha of the first type, this should NOT be zero: %.3e; of the second type, this should NOT be zero: %.3e \n',max(abs(S(:,2))),max(abs(S(:,3))))
+fprintf('PTypeExpAssetuEstimator (d) rcond of the OPG, this should NOT be zero: %.3e \n',rcond(S'*S))
 
 output.Scores=S;
 end
