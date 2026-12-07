@@ -108,7 +108,7 @@ GE6.g=@(x_tplus1,assets) x_tplus1*assets;
 try
     TransitionPath_InfHorz(PricePathO, ParamPathO, T, V_final, AgentDist_initial, n_d, n_a, n_z, d_grid,a_grid,z_grid, pi_z, ReturnFn, FnsToEvaluate, GE6, Params, DiscountFactorParamNames, transpathoptionsE, simoptions, vfoptions, []);
 catch ME
-    err(1)=contains(ME.message,'NEITHER a price NOR a ParamPath parameter');
+    err(1)=contains(ME.message,'NEITHER a price, NOR a ParamPath parameter, NOR an aggregate');
 end
 transpathoptions6=transpathoptionsbaseline;
 transpathoptions6.GEnewprice=1;

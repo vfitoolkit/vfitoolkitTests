@@ -85,6 +85,18 @@ end
 fprintf('PType ParamPath _tplus1 (2): for scale, led vs unled, GEcondnPath of both types, should NOT be zero: %.3e \n',max([max(abs(gather(GEcondnPath_GE.CapitalMarket.low(:))-gather(GEcondnPath_U.CapitalMarket.low(:)))),max(abs(gather(GEcondnPath_GE.CapitalMarket.high(:))-gather(GEcondnPath_U.CapitalMarket.high(:))))]))
 fprintf('PType ParamPath _tplus1 (2): for scale, led vs unled, PricePath r of both types, should NOT be zero: %.3e \n',max([max(abs(gather(PricePath_GE.r.low(:))-gather(PricePath_U.r.low(:)))),max(abs(gather(PricePath_GE.r.high(:))-gather(PricePath_U.r.high(:))))]))
 
+%% (3) Refusal of _tplus1 of an aggregate in the GE eqns with permanent types (until stage 6c)
+errR=0;
+GeneralEqmEqnsR.CapitalMarket=@(r,assets_tplus1) r-0.02-0.01*assets_tplus1;
+transpathoptionsR=transpathoptions;
+transpathoptionsR.finalvalues.assets=1;
+try
+    TransitionPath_InfHorz_PType(PricePath_PT, ParamPathP, T, V_final_PT, AgentDist_initial_PT, n_d,n_a,n_z, Names_i, d_grid,a_grid,z_grid, pi_z, ReturnFn, FnsToEvaluateU, GeneralEqmEqnsR, Params_PT, DiscountFactorParamNames, PTypeDistParamNames, transpathoptionsR, simoptions, vfoptions);
+catch ME
+    errR=contains(ME.message,'_tplus1 of an aggregate is not yet implemented for transition paths with permanent types');
+end
+fprintf('PType aggregate _tplus1 (3): assets_tplus1 in the GE eqns is refused with permanent types, should be one: %i \n',errR)
+
 output=struct();
 
 end

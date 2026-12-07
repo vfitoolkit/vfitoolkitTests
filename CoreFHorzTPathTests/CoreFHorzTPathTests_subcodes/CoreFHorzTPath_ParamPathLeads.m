@@ -137,7 +137,7 @@ GE7.g=@(x_tplus1,assets) x_tplus1*assets;
 try
     TransitionPath_Case1_FHorz(PricePath, ParamPathO, T, V_final, AgentDist_initial, jequaloneDist, n_d, n_a, n_z, N_j, d_grid,a_grid,z_grid, pi_z, ReturnFn, FnsToEvaluate, GE7, Params, DiscountFactorParamNames, AgeWeightParamNames, transpathoptionsE, simoptions, vfoptions);
 catch ME
-    err(1)=contains(ME.message,'NEITHER a price NOR a ParamPath parameter');
+    err(1)=contains(ME.message,'NEITHER a price, NOR a ParamPath parameter, NOR an aggregate');
 end
 transpathoptions7=transpathoptionsbaseline;
 transpathoptions7.GEnewprice=1;

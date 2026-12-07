@@ -351,7 +351,7 @@ fprintf('Uncertain FHorz _tplus1 (f): for scale, at the switch nodes firmA_tminu
 
 %% (g) Refusals, each by its message
 GEcall=@(tpo,GEtrans) UncertainTransitionPath_FHorz(PricePathShaper, ParamPathC, T, T1, T2, pi_SC, 1, AgentDist_initial, jequaloneDist, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, pi_z, ReturnFn, FnsToEvaluate, GeneralEqmEqns, GEtrans, Params, DiscountFactorParamNames, AgeWeightParamNames, tpo, simoptions, vfoptions, heteroagentoptions);
-err=zeros(1,5);
+err=zeros(1,6);
 tpE=transpathoptions; tpE.stockvars={'q'};
 try; GEcall(tpE,GeneralEqmEqns_Transition); catch ME; err(1)=contains(ME.message,'transpathoptions.stockvars is not yet implemented'); end
 GeneralEqmEqns_TransitionE=GeneralEqmEqns_Transition;
@@ -367,12 +367,17 @@ tpE=transpathoptionsbaseline; tpE.initialvalues.D=Params.r*K0;
 try; EvalFnOnUncertainTransPath_AggVars_FHorz(FnsToEvaluateE, SummaryC.AgentDistPathTree, SummaryC.PolicyPathTree, PricePathTreeC, ParamPathC, Params, T, T1, T2, pi_SC, 1, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, tpE, simoptions); catch ME; err(4)=contains(ME.message,'D_tminus1 is used, but FnsToEvaluate.D uses _tplus1'); end
 FnsToEvaluateE=FnsToEvaluate0;
 FnsToEvaluateE.Anext=@(aprime,a,z,sigma_tplus1) sigma_tplus1*a; % sigma is neither a price nor a ParamPath parameter (firmA_tplus1 is allowed since stage 6a, see (k))
-try; EvalFnOnUncertainTransPath_AggVars_FHorz(FnsToEvaluateE, SummaryC.AgentDistPathTree, SummaryC.PolicyPathTree, PricePathTreeC, ParamPathC, Params, T, T1, T2, pi_SC, 1, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, transpathoptionsbaseline, simoptions); catch ME; err(5)=contains(ME.message,'NEITHER a price NOR a ParamPath parameter'); end
+try; EvalFnOnUncertainTransPath_AggVars_FHorz(FnsToEvaluateE, SummaryC.AgentDistPathTree, SummaryC.PolicyPathTree, PricePathTreeC, ParamPathC, Params, T, T1, T2, pi_SC, 1, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, transpathoptionsbaseline, simoptions); catch ME; err(5)=contains(ME.message,'NEITHER a price, NOR a ParamPath parameter, NOR an aggregate'); end
+GeneralEqmEqns_TransitionE=GeneralEqmEqns_Transition;
+GeneralEqmEqns_TransitionE.AssetPrice=@(q,D,q_tplus1,r_tplus1,K_tplus1) q-(D+q_tplus1)/(1+r_tplus1)+0*K_tplus1; % K is an aggregate (until stage 6d)
+tpE=transpathoptions; tpE.finalvalues.K=1;
+try; GEcall(tpE,GeneralEqmEqns_TransitionE); catch ME; err(6)=contains(ME.message,'_tplus1 of an aggregate is not yet implemented for uncertain transition paths'); end
 fprintf('Uncertain FHorz _tplus1 (g): transpathoptions.stockvars is refused by name (not yet), should be one: %i \n',err(1))
 fprintf('Uncertain FHorz _tplus1 (g): a _tminus1 in the conditions without transpathoptions.initialvalues is refused by name, should be one: %i \n',err(2))
 fprintf('Uncertain FHorz _tplus1 (g): D_tminus1 in the conditions, with D a FnsToEvaluate that uses _tplus1, is refused by name, should be one: %i \n',err(3))
 fprintf('Uncertain FHorz _tplus1 (g): the same in FnsToEvaluate, by EvalFnOnUncertainTransPath_AggVars_FHorz, should be one: %i \n',err(4))
 fprintf('Uncertain FHorz _tplus1 (g): _tplus1 of a name that is neither a price nor a ParamPath parameter is refused by name, should be one: %i \n',err(5))
+fprintf('Uncertain FHorz _tplus1 (g): _tplus1 of an aggregate (K_tplus1) in the conditions is refused (until stage 6d), should be one: %i \n',err(6))
 
 %% (h) Output Y as an intermediate eqn, on the model without q
 howtoupdate0={'CapitalMarket','r',0,0.1; 'LabourMarket','w',0,0.1};

@@ -26,6 +26,7 @@
 % doPart(10): two endogenous states (figs 17-18)
 % doPart(11): _tminus1 in the ReturnFn and _tplus1 in the discount factor (no figures)
 % doPart(12): _tplus1 of a ParamPath parameter in FnsToEvaluate, GeneralEqmEqns and intermediateEqns (no figures)
+% doPart(13): _tplus1 of an aggregate in GeneralEqmEqns and intermediateEqns (no figures)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -34,7 +35,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -291,6 +292,12 @@ if doPart(12)==1
     fprintf('\n===== doPart(12): _tplus1 of a ParamPath parameter in FnsToEvaluate, GeneralEqmEqns and intermediateEqns =====\n')
     output=CoreInfHorzTPath_ParamPathLeads(T,PricePath,ParamPath,n_a,n_z,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,transpathoptionsbaseline);
 end % doPart(12): _tplus1 of a ParamPath parameter
+
+%% ===== doPart(13): _tplus1 of an aggregate =====
+if doPart(13)==1
+    fprintf('\n===== doPart(13): _tplus1 of an aggregate in GeneralEqmEqns and intermediateEqns =====\n')
+    output=CoreInfHorzTPath_AggVarsLeads(T,PricePath,ParamPath,n_a,n_a_GE,n_z,a_grid,a_grid_GE,z_grid,pi_z,Params,DiscountFactorParamNames,transpathoptionsbaseline);
+end % doPart(13): _tplus1 of an aggregate
 
 %% One verdict for the whole run
 % The bank prints a lot of checks; this reads the diary back and says plainly whether the run
