@@ -72,6 +72,12 @@
 %           conditions by ptype as HeteroAgentStationaryEqm does ('_name' AggVars and parameters) and calibrates a per-ptype GE price as one
 %           parameter per ptype; nested returns a per-ptype GE price in the form it was given
 %
+%   2026-12-07: several stationary general equilibria at once (caliboptions.multieqm in CalibrateOLGModel_PType, with the new objectives
+%           CalibrateOLGModel_PType_MultiEqm_Joint_objectivefn and _Nested_objectivefn), parts 24-27, on the FHorz PType model with a
+%           second equilibrium (tau 0.25, the sigma_z=0.05 shock): exact identities against the one-equilibrium objectives, references
+%           between equilibria (<AggVarName>_eqm<j>), round trips, and the refusals. Motivation: Heathcote, Storesletten & Violante
+%           (2010) calibrate the parameters common to two steady states to sample-period averages.
+%
 % Not covered yet: jequaloneDist as a function in the PType parts (StationaryDist_Case1_FHorz_PType, which the calibration objectives use, does
 % not take one); the full InfHorz target battery (quantiles, restricted AutoCorr/CrossSec, horizons) is CalibInfHorzTests' job and is not
 % repeated here; CMA-ES (fminalgo=4).
@@ -103,10 +109,18 @@
 % doPart(21): InfHorz PType (BIHA): ExogShockFn (shared and per type), CustomModelStats (caliboptions, both usergrids; heteroagentoptions), intermediateEqns
 % doPart(22): FHorz PType (OLG): general eqm conditions by ptype (GEptype) with Tr per ptype: identical-types equivalence, vs HeteroAgentStationaryEqm with GEptype, per-type intermediateEqn, nested, joint round trip, Tr as a vector, multiGEweights expansion
 % doPart(23): InfHorz PType (BIHA): the same
+% doPart(24): FHorz PType (OLG) multieqm: the multi-equilibrium objectives vs the one-equilibrium ones, exactly: Neqm=1 (joint, all three
+%             output forms; nested), two identical equilibria, two different equilibria with weights 0.3/0.7 (joint, nested), the scalar objective's formula
+% doPart(25): FHorz PType (OLG) multieqm: references between equilibria, <AggVarName>_eqm<j>: joint (every equilibrium's conditions read
+%             both equilibria's K), nested (equilibrium 2's general eqm uses equilibrium 1's K, vs a hand-built two-step solve), and an
+%             unsolved reference with no value errors
+% doPart(26): FHorz PType (OLG) multieqm: round trips (beta, varphi recovered from targets averaged over two equilibria), joint and
+%             nested, joint vs nested, CalibParams.eqm{k} and calibsummary.eqm{k}; Neqm=1 gives exactly the command without multieqm
+% doPart(27): FHorz PType (OLG) multieqm: the refusals, as a set (and a valid two-equilibrium baseline runs)
 %
 % Parts are independent: the setup, the addpaths and the model preamble all sit OUTSIDE the if-blocks and so always run, and no
 % part reads another part's output. Any subset can be run, in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1, 1,1,1,1,1, 1,1,1,1,1, 1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1, 1,1,1,1,1, 1,1,1,1,1, 1,1, 1,1,1,1];
 
 %% Diary of the command window output
 if ~exist('./TestOutput','dir')
@@ -196,6 +210,17 @@ Params_PType.ptypemass=[0.6;0.4];
 Params_InfHorz_PType=Params_InfHorz;
 Params_InfHorz_PType.sigma=[2.2,1.8];
 Params_InfHorz_PType.ptypemass=[0.6;0.4];
+
+% multieqm (parts 24-27): a second stationary general eqm of the FHorz PType model, with tau=0.25 (instead of 0.2) and a productivity
+% shock with sigma_z=0.05 (instead of 0.03; same normalisation)
+[z_grid2,pi_z2]=discretizeAR1_FarmerToda(0,0.9,0.05,n_z);
+z_grid2=exp(z_grid2);
+pi_z_stat2=pi_z2^1000; pi_z_stat2=pi_z_stat2(1,:)';
+z_grid2=z_grid2./sum(z_grid2.*pi_z_stat2);
+jequaloneDist2=zeros([n_a,n_z],'gpuArray');
+jequaloneDist2(1,:)=shiftdim(pi_z_stat2,-1);
+Params_PType2=Params_PType;
+Params_PType2.tau=0.25;
 
 %% ===== doPart(1): FHorz moment vector =====
 if doPart(1)==1
@@ -363,6 +388,32 @@ if doPart(23)==1
     fprintf('\n===== doPart(23): InfHorz PType (BIHA) general eqm conditions by ptype (GEptype), GE prices by ptype =====\n')
     output=CalibSGE_InfHorzPType_GEptype(n_d_InfHorz,n_a,n_z,Names_i,d_grid_InfHorz,a_grid,z_grid_InfHorz,pi_z_InfHorz,Params_InfHorz_PType,DiscountFactorParamNames,PTypeDistParamNames,GEPriceParamNames,vfoptions,simoptions);
 end % doPart(23)
+
+%% ===================== Several stationary general equilibria at once (caliboptions.multieqm) ===================
+
+%% ===== doPart(24): FHorz PType multieqm objectives =====
+if doPart(24)==1
+    fprintf('\n===== doPart(24): FHorz PType (OLG) multieqm objectives vs the one-equilibrium objectives =====\n')
+    output=CalibSGE_FHorzPType_MultiEqmObjectives(n_d,n_a,n_z,N_j,Names_i,d_grid,a_grid,z_grid,pi_z,z_grid2,pi_z2,Params_PType,Params_PType2,DiscountFactorParamNames,AgeWeightParamNames,PTypeDistParamNames,jequaloneDist,jequaloneDist2,GEPriceParamNames,vfoptions,simoptions);
+end % doPart(24)
+
+%% ===== doPart(25): FHorz PType multieqm references between equilibria =====
+if doPart(25)==1
+    fprintf('\n===== doPart(25): FHorz PType (OLG) multieqm references between equilibria (<AggVarName>_eqm<j>) =====\n')
+    output=CalibSGE_FHorzPType_MultiEqmCrossEqm(n_d,n_a,n_z,N_j,Names_i,d_grid,a_grid,z_grid,pi_z,z_grid2,pi_z2,Params_PType,Params_PType2,DiscountFactorParamNames,AgeWeightParamNames,PTypeDistParamNames,jequaloneDist,jequaloneDist2,GEPriceParamNames,vfoptions,simoptions);
+end % doPart(25)
+
+%% ===== doPart(26): FHorz PType multieqm round trips =====
+if doPart(26)==1
+    fprintf('\n===== doPart(26): FHorz PType (OLG) multieqm round trips through CalibrateOLGModel_PType =====\n')
+    output=CalibSGE_FHorzPType_MultiEqmRoundTrips(n_d,n_a,n_z,N_j,Names_i,d_grid,a_grid,z_grid,pi_z,z_grid2,pi_z2,Params_PType,Params_PType2,DiscountFactorParamNames,AgeWeightParamNames,PTypeDistParamNames,jequaloneDist,jequaloneDist2,GEPriceParamNames,vfoptions,simoptions);
+end % doPart(26)
+
+%% ===== doPart(27): FHorz PType multieqm refusals =====
+if doPart(27)==1
+    fprintf('\n===== doPart(27): FHorz PType (OLG) multieqm refusals =====\n')
+    output=CalibSGE_FHorzPType_MultiEqmRefusals(n_d,n_a,n_z,N_j,Names_i,d_grid,a_grid,z_grid,pi_z,Params_PType,DiscountFactorParamNames,AgeWeightParamNames,PTypeDistParamNames,jequaloneDist,GEPriceParamNames,vfoptions,simoptions);
+end % doPart(27)
 
 % All looks good!
 
