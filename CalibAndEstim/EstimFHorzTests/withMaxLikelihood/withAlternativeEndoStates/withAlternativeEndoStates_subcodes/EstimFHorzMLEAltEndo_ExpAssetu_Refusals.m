@@ -3,7 +3,7 @@ function output=EstimFHorzMLEAltEndo_ExpAssetu_Refusals(n_d,n_a,n_z,N_j,d_grid,a
 % LogLikelihood_FHorz: a tiny hand-built experienceassetu model (a1 and H, hours, no z, N_j=4); every case first runs the valid
 % baseline, then changes one thing. Two experience assets together, and experienceassetz/e/ze without the shock they use, are
 % refused; the endogenous states not yet implemented are refused one by one (the set the toolkit refuses: experienceassetsemiz,
-% riskyasset, residualasset, inheritanceasset, and semi-exogenous states).
+% residualasset, inheritanceasset, and semi-exogenous states; the risky asset is implemented, its refusals are doPart(15)).
 % EstimateLifeCycleModel_MaximumLikelihood: the bank's model with the options made inconsistent (it refuses before solving anything).
 % Each case prints 1-errok, so a case that does NOT error (or errors with a different message) fails.
 
@@ -36,13 +36,13 @@ fprintf('Refusals: the valid baseline runs, LogL=%.4f (informational) \n',gather
 
 errcases={'no aprimeFn','no n_u','no u_grid','no pi_u','experienceassetu=3','experienceassetu more than length(n_a)', ...
     'grid interpolation layer with no standard endogenous state','experienceasset together with experienceassetu', ...
-    'experienceassete with no e','experienceassetz with no z','experienceassetze with no z or e','experienceassetsemiz','riskyasset','residualasset','inheritanceasset', ...
+    'experienceassete with no e','experienceassetz with no z','experienceassetze with no z or e','experienceassetsemiz','residualasset','inheritanceasset', ...
     'semi-exogenous state'};
 errmsgs={'you must define simoptions.aprimeFn','you must define simoptions.n_u','you must define simoptions.u_grid','you must define simoptions.pi_u', ...
     'can be 1 or 2','more than the number of endogenous states','cannot use the grid interpolation layer', ...
     'only one of the experience assets', ...
     'need an iid shock e','need a Markov shock z','need a Markov shock z', ...
-    'simoptions.experienceassetsemiz is not yet implemented','simoptions.riskyasset is not yet implemented','simoptions.residualasset is not yet implemented', ...
+    'simoptions.experienceassetsemiz is not yet implemented','simoptions.residualasset is not yet implemented', ...
     'simoptions.inheritanceasset is not yet implemented','semi-exogenous states are not yet implemented'};
 for ee=1:length(errcases)
     simo=simo0; n_aee=n_ar;
@@ -72,12 +72,10 @@ for ee=1:length(errcases)
         case 12
             simo=struct(); simo.experienceassetsemiz=1;
         case 13
-            simo=struct(); simo.riskyasset=1;
-        case 14
             simo=struct(); simo.residualasset=1;
-        case 15
+        case 14
             simo=struct(); simo.inheritanceasset=1;
-        case 16
+        case 15
             simo.n_semiz=2;
     end
     errok=0;

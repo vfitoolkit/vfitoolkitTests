@@ -13,7 +13,7 @@
 %   doPart(4): EstimateLifeCycleModel_MaximumLikelihood at the truth (skipestimation=1) estimating a ReturnFn parameter and the
 %              aprimeFn parameter sigma_u: LogL, the scores (vs direct calls), OPG, the gradient
 %   doPart(5): refusals: the experienceassetu options, two experience assets together, experienceassetz/e/ze without the shock
-%              they use, and the alternative endogenous states not yet implemented (one by one)
+%              they use, and the alternative endogenous states not yet implemented (one by one; not the risky asset, see 15)
 %   doPart(6): EstimateLifeCycleModel_MaximumLikelihood point estimates of psi and sigma_u (CMA-ES from the truth and from away) on a
 %              panel simulated by hand from the model: "close to zero" relative errors, distances in standard errors (informational)
 %
@@ -29,16 +29,36 @@
 %   doPart(10): EstimateLifeCycleModel_MaximumLikelihood at the truth (skipestimation=1) with experienceassetz and with
 %              experienceassete, estimating a ReturnFn parameter and an aprimeFn parameter: LogL, the scores, OPG, the gradient
 %
+% The risky asset (simoptions.riskyasset): a2'=aprimeFn(d2,d3,u), u iid, with d2 and d3 from simoptions.refine_d; the filter
+% spreads each state over the two a2 grid points around each a2' (linear-interpolation weights times pi_u), as the agent
+% distribution does.
+%   doPart(11): the forward algorithm against an enumeration of every latent path, on tiny models with a hand-built Policy: no a1;
+%              a1, d1 and z; z, e and the grid interpolation layer; two d3 and two u variables; the conditional initial condition
+%              with Data.agej0 and batches
+%   doPart(12): riskyasset vs experienceassetu with an aprimeFn that ignores a2; a degenerate u vs n_u=1; each with discriminators;
+%              an aprimeFn parameter moves the likelihood
+%   doPart(13): the bank's risky-asset model solved by ValueFnIter: PopDist vs StationaryDist, cross-section vs its closed form,
+%              all missing
+%   doPart(14): EstimateLifeCycleModel_MaximumLikelihood at the truth (skipestimation=1, the 1.5% step) estimating a ReturnFn
+%              parameter and the aprimeFn parameter sigma_R: LogL, the scores (vs direct calls), OPG, the gradient, rcond
+%   doPart(15): refusals: the riskyasset options (LogLikelihood_FHorz and the estimator)
+%   doPart(16): EstimateLifeCycleModel_MaximumLikelihood point estimates of psi and sigma_R (CMA-ES from the truth and from away)
+%              on a panel simulated by hand from the model
+%
 % The model of parts 3 to 6 (below): assets a and human capital H (the experience asset), hours h, productivity z; N_j=6;
 % H'=((1-delta)*H+alpha*h)*exp(sigma_u*u-sigma_u^2/2), with u N(0,1) on three Gauss-Hermite points, so the shock to H is mean-one
 % lognormal with the log s.d. sigma_u a parameter of aprimeFn (that is how a dispersion of u is estimated, u_grid and pi_u being
 % fixed inputs).
 % The model of parts 9 and 10 (below, names ending in B): the same with z and an iid e, N_j=5; H'=((1-delta)*H+alpha*h), times
 % z, e or z*e for the kinds of experience asset that use them.
+% The model of parts 13 to 16 (below, names ending in R): a safe asset a1 and a risky portfolio a2 (the risky asset); hours h (d1),
+% the risky share (d2) and savings into the risky portfolio (d3), refine_d=[1,1,1]; productivity z; N_j=5;
+% a2'=sav*((1-share)*(1+r)+share*(1+r+mu)*exp(sigma_R*u-sigma_R^2/2)), u N(0,1) on three Gauss-Hermite points, so the log s.d.
+% of the gross risky return sigma_R is a parameter of aprimeFn.
 %
 % Parts are independent: the setup, the addpaths and the model preamble all sit OUTSIDE the if-blocks and so always run, and no
 % part reads another part's output. Any subset can be run, in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (in the parent bank's TestOutput folder)
 if ~exist('../../TestOutput','dir')
@@ -106,6 +126,31 @@ jequaloneDistB=zeros([n_aB,n_zB,vfoptionsB.n_e]);
 jequaloneDistB(1,1,:,:)=0.6/(n_zB*vfoptionsB.n_e);
 jequaloneDistB(1,2,:,:)=0.4/(n_zB*vfoptionsB.n_e);
 
+%% The risky-asset model (parts 13 to 16)
+N_jR=5;
+n_dR=[3,3,9]; d_gridR=[0.3;0.6;1; 0;0.5;1; linspace(0,3,9)']; % hours (d1), risky share (d2), savings into the risky portfolio (d3)
+n_aR=[15,11];
+a_gridR=[3*linspace(0,1,n_aR(1))'.^2; 4*linspace(0,1,n_aR(2))'.^2]; % the safe asset, then the risky portfolio
+Params.mu=0.04; % the risk premium
+Params.sigma_R=0.2;
+ReturnFnR=@(h,sav,a1prime,a1,a2,z,r,w,sigma,psi,eta) EstimFHorzMLEAltEndo_ReturnFn_RiskyAsset(h,sav,a1prime,a1,a2,z,r,w,sigma,psi,eta);
+vfoptionsR.riskyasset=1;
+vfoptionsR.refine_d=[1,1,1];
+vfoptionsR.aprimeFn=@(share,sav,u,r,mu,sigma_R) sav*((1-share)*(1+r)+share*(1+r+mu)*exp(sigma_R*u-sigma_R^2/2));
+vfoptionsR.n_u=3;
+vfoptionsR.u_grid=[-sqrt(3);0;sqrt(3)]; % three-point Gauss-Hermite for N(0,1)
+vfoptionsR.pi_u=[1/6;2/3;1/6];
+vfoptionsR.gridinterplayer=1; vfoptionsR.ngridinterp=5;
+simoptionsR.riskyasset=vfoptionsR.riskyasset;
+simoptionsR.refine_d=vfoptionsR.refine_d;
+simoptionsR.aprimeFn=vfoptionsR.aprimeFn;
+simoptionsR.n_u=vfoptionsR.n_u; simoptionsR.u_grid=vfoptionsR.u_grid; simoptionsR.pi_u=vfoptionsR.pi_u;
+simoptionsR.gridinterplayer=vfoptionsR.gridinterplayer; simoptionsR.ngridinterp=vfoptionsR.ngridinterp;
+% age 1: no safe assets, the two lowest risky portfolio points, z spread
+jequaloneDistR=zeros([n_aR,n_z]);
+jequaloneDistR(1,1,:)=0.6/n_z;
+jequaloneDistR(1,2,:)=0.4/n_z;
+
 %% ===== doPart(1): experienceassetu brute force =====
 if doPart(1)==1
     fprintf('\n===== doPart(1): experienceassetu brute force: the forward algorithm vs an enumeration of every latent path, five tiny models =====\n')
@@ -165,6 +210,42 @@ if doPart(10)==1
     fprintf('\n===== doPart(10): experienceassetz and experienceassete EstimateLifeCycleModel_MaximumLikelihood at the truth (skipestimation=1): LogL, scores, OPG =====\n')
     EstimFHorzMLEAltEndo_ExpAsset_Estimator(n_dB,n_aB,n_zB,N_jB,d_gridB,a_gridB,z_gridB,pi_zB,Params,DiscountFactorParamNames,ReturnFnB,jequaloneDistB,vfoptionsB,simoptionsB);
 end % doPart(10)
+
+%% ===== doPart(11): riskyasset brute force =====
+if doPart(11)==1
+    fprintf('\n===== doPart(11): riskyasset brute force: the forward algorithm vs an enumeration of every latent path, five tiny models =====\n')
+    EstimFHorzMLEAltEndo_RiskyAsset_BruteForce();
+end % doPart(11)
+
+%% ===== doPart(12): riskyasset identities =====
+if doPart(12)==1
+    fprintf('\n===== doPart(12): riskyasset vs experienceassetu ignoring a2, a degenerate u, each with discriminators =====\n')
+    EstimFHorzMLEAltEndo_RiskyAsset_CrossType();
+end % doPart(12)
+
+%% ===== doPart(13): riskyasset solved model =====
+if doPart(13)==1
+    fprintf('\n===== doPart(13): riskyasset solved model: PopDist vs StationaryDist, cross-section vs closed form, all missing =====\n')
+    EstimFHorzMLEAltEndo_RiskyAsset_SolvedModel(n_dR,n_aR,n_z,N_jR,d_gridR,a_gridR,z_grid,pi_z,Params,DiscountFactorParamNames,ReturnFnR,jequaloneDistR,vfoptionsR,simoptionsR);
+end % doPart(13)
+
+%% ===== doPart(14): riskyasset estimator at the truth =====
+if doPart(14)==1
+    fprintf('\n===== doPart(14): riskyasset EstimateLifeCycleModel_MaximumLikelihood at the truth (skipestimation=1): LogL, scores, OPG =====\n')
+    EstimFHorzMLEAltEndo_RiskyAsset_Estimator(n_dR,n_aR,n_z,N_jR,d_gridR,a_gridR,z_grid,pi_z,Params,DiscountFactorParamNames,ReturnFnR,jequaloneDistR,vfoptionsR,simoptionsR);
+end % doPart(14)
+
+%% ===== doPart(15): riskyasset refusals =====
+if doPart(15)==1
+    fprintf('\n===== doPart(15): riskyasset refusals =====\n')
+    EstimFHorzMLEAltEndo_RiskyAsset_Refusals(n_dR,n_aR,n_z,N_jR,d_gridR,a_gridR,z_grid,pi_z,Params,DiscountFactorParamNames,ReturnFnR,jequaloneDistR,vfoptionsR,simoptionsR);
+end % doPart(15)
+
+%% ===== doPart(16): riskyasset point estimates =====
+if doPart(16)==1
+    fprintf('\n===== doPart(16): riskyasset EstimateLifeCycleModel_MaximumLikelihood point estimates of psi and sigma_R (CMA-ES), panel simulated by hand =====\n')
+    EstimFHorzMLEAltEndo_RiskyAsset_PointEstimates(n_dR,n_aR,n_z,N_jR,d_gridR,a_gridR,z_grid,pi_z,Params,DiscountFactorParamNames,ReturnFnR,jequaloneDistR,vfoptionsR,simoptionsR);
+end % doPart(16)
 
 CoreSummary('../../TestOutput/EstimFHorzMLEAltEndoTestsdiary.txt')
 diary off
