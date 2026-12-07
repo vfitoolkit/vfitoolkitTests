@@ -1,0 +1,3 @@
+b8c6af6b3d14876c9d5c17019a9cdc04  AAArchived/Kaplan2012/Kaplan2012subcodes/Kaplan2012_EmpiricalMoments_CPS.m
+2d90662a88acfe55deed96a932bcf481  HeathcoteStoreslettenViolante2010/HSV2010subcodes/HSV_CPSdata.m
+58d935bf99526369f02f186204a41400  Olivetti2006/Olivetti2006.m

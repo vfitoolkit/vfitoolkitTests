@@ -1,0 +1,7 @@
+# Outputs of the data import tests. Data/ and the _rawdata files are built from the real micro-data
+# (PSID, CPS, Census), which must never be committed; randomized outputs and diaries are not needed either.
+Data/
+SavedOutput/
+*.mat
+*.png
+*_Diary.txt
