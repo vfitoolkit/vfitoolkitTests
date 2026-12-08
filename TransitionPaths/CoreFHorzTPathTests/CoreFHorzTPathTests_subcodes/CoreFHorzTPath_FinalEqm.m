@@ -321,9 +321,12 @@ for ee=1:nref
         nout=3;
         msg='only exists with transpathoptions.finaleqm';
     elseif ee==13
-        refname{ee}='permanent types (TransitionPath_Case1_FHorz_PType)';
+        % (transpathoptions.finaleqm is implemented with permanent types since 2026-12-09, tested in CoreFHorzTPathPTypeTests;
+        % this checks that the PType command reads the option at all: its V_final refusal comes before any PType input is read)
+        refname{ee}='a non-empty V_final with permanent types (TransitionPath_Case1_FHorz_PType)';
         callwhich=2;
-        msg='not yet implemented with permanent types';
+        V4=struct('ptype1',zeros(n_a,n_z,N_j),'ptype2',zeros(n_a,n_z,N_j));
+        msg='input V_final as []';
     elseif ee==14
         refname{ee}='InfHorz (TransitionPath_InfHorz)';
         callwhich=3;

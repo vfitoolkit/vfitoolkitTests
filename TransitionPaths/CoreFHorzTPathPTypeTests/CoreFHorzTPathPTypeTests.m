@@ -91,6 +91,7 @@
 % doPart(17): _tminus1 in the ReturnFn and _tplus1 in the discount factor, by ptype; and the MixHorz refusals (no figures)
 % doPart(18): _tplus1 of a ParamPath parameter (common and by ptype) in FnsToEvaluate and GeneralEqmEqns vs solo; AllStats and LifeCycleProfiles (no figures)
 % doPart(19): _tplus1 of an aggregate (by ptype and pooled) in GeneralEqmEqns and intermediateEqns, vs solo and vs the shifted path (no figures)
+% doPart(20): transpathoptions.finaleqm, the final stationary general eqm (by ptype, pooled) solved jointly with the path (no figures)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -99,7 +100,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -307,6 +308,15 @@ if doPart(19)==1
     fprintf('\n===== doPart(19): _tplus1 of an aggregate in GeneralEqmEqns and intermediateEqns, by ptype and pooled =====\n')
     output=CoreFHorzTPathPType_AggVarsLeads(T,PricePath,ParamPath,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames);
 end % doPart(19): _tplus1 of an aggregate
+
+%% ===== doPart(20): transpathoptions.finaleqm =====
+if doPart(20)==1
+    fprintf('\n===== doPart(20): transpathoptions.finaleqm, the final stationary general eqm solved jointly with the path, by ptype =====\n')
+    % Evaluate-only identities against the standard command given the V_final and finalvalues of the stationary commands
+    % with permanent types (fastOLG=0/1), a final eqm with no link against HeteroAgentStationaryEqm_Case1_FHorz_PType, a debt
+    % link against an outer loop, and the refusals. See the header of the subcode.
+    output=CoreFHorzTPathPType_FinalEqm(T,PricePath,ParamPath,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames);
+end % doPart(20): transpathoptions.finaleqm
 
 % All looks good!
 
