@@ -21,6 +21,8 @@
 % doPart(1): figs 1-4
 % doPart(2): cross-tests
 % doPart(3): z and e grids that vary over the path (no figures)
+% doPart(4): localsearch, the local-search value fn step, both layouts, z/e, with/without d1, GI, DC seeds (no figures, no general eqm)
+% doPart(5): localsearch inside a general eqm transition path: shooting, Anderson, fastOLG=2 (no figures)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -29,7 +31,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1];
+doPart=[1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -109,6 +111,28 @@ if doPart(3)==1
     % AggVars and one GE iteration, fastOLG=0 and 1. See the header of the subcode.
     output=CoreFHorzTPathExpAssetz_timevaryinggrids(T,PricePath,ParamPath,n_d_withoutd1,n_a,n_z,N_j,d_grid_withoutd1,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,vfoptionsbaseline,simoptionsbaseline);
 end % doPart(3): z and e grids that vary over the path
+
+%% ===== doPart(4): localsearch, the local-search value fn step =====
+if doPart(4)==1
+    fprintf('\n===== doPart(4): localsearch, the local-search value fn step =====\n')
+    % The experienceassetz mirror of CoreFHorzTPathExpAssetTests doPart(3): the window is over a1prime, the
+    % reference is conditional on d=(d1,d2). On a grid of its own, smaller than the setup's (the restricted raws hold
+    % several arrays the size of the full return matrix), with n_a(1) odd so the cap is the whole a1 grid. See the
+    % header of the subcode.
+    n_a_LS=[51,7];
+    a_grid_LS=[5*linspace(0,1,n_a_LS(1))'.^3; linspace(0,10,n_a_LS(2))']; % the setup's a1 and a2 grids, fewer points
+    output=CoreFHorzTPathExpAssetz_localsearch(T,n_d_withd1,n_d_withoutd1,n_a_LS,n_z,n_e,N_j,d_grid_withd1,d_grid_withoutd1,a_grid_LS,z_grid,pi_z,e_grid,pi_e,Params,DiscountFactorParamNames,vfoptionsbaseline);
+end % doPart(4): localsearch, the local-search value fn step
+
+%% ===== doPart(5): localsearch inside a general eqm transition path =====
+if doPart(5)==1
+    fprintf('\n===== doPart(5): localsearch inside a general eqm transition path =====\n')
+    % The experienceassetz mirror of CoreFHorzTPathExpAssetTests doPart(4): the bank's model closed with a
+    % Cobb-Douglas firm (capital a1, efficiency labour kappa_j*d2*a2*shocks*(d1)), a null reform from a bumped
+    % guess, plain against local search by shooting and Anderson, fastOLG=2 against fastOLG=1, then
+    % ValueFnOnTransPath with localsearch=1 (ignored) and =2 (forced). See the header of the subcode.
+    output=CoreFHorzTPathExpAssetz_localsearch_shooting(T,n_d_withd1,n_d_withoutd1,n_a,n_z,n_e,N_j,d_grid_withd1,d_grid_withoutd1,a_grid,z_grid,pi_z,e_grid,pi_e,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,vfoptionsbaseline);
+end % doPart(5): localsearch inside a general eqm transition path
 
 %% One verdict for the whole run
 % The bank prints a lot of checks; this reads the diary back and says plainly whether the run

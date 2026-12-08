@@ -263,14 +263,9 @@ catch ME
     err4=contains(ME.message,'must be 0, 1 (ignored here, with a warning) or 2 (forced)');
 end
 fprintf('%s: (4) ValueFnOnTransPath with localsearch=3 is refused by name, should be one: %i \n',lab,err4)
-err4=0;
-vfoptionsE=vfoptionsL; vfoptionsE.localsearch=2; vfoptionsE.experienceasset=1;
-try
-    ValueFnOnTransPath_Case1_FHorz(PricePathBumped, ParamPathGE, T, V_finalGE, Policy_finalGE, ParamsGE, n_d, n_a, n_z, N_j, d_grid, a_grid,z_grid, pi_z, DiscountFactorParamNames, ReturnFn, transpathoptionsVF, vfoptionsE);
-catch ME
-    err4=contains(ME.message,'vfoptions.localsearch is not implemented with an experience asset');
-end
-fprintf('%s: (4) ValueFnOnTransPath with localsearch=2 and an experience asset is refused by name, should be one: %i \n',lab,err4)
+% (ValueFnOnTransPath with localsearch=2 and an experience asset was refused here until 2026-11-29; it now forces
+% the restricted search through the experience asset dispatchers, and is tested by CoreFHorzTPathExpAssetTests
+% doPart(4) and CoreFHorzTPathExpAssetzTests doPart(5))
 
 %% (5) The refusals in TransitionPath_Case1_FHorz, as a set
 % Every one of these runs BEFORE any solving. maxiter=1 all the same, so that a refusal that has been
@@ -327,14 +322,9 @@ end
 refusalname{end+1}='anderson.type=I'; refusalfired(end+1)=fired;
 % (a semi-exogenous state was refused here until 2026-11-07; local search with semiz is now implemented, and is
 % tested by doPart(17) and doPart(18), as two endogenous states are by doPart(19) and doPart(20))
-% an experience asset (Step1's ExpAsset branch bypasses the dispatcher)
-vfoptionsE=vfoptionsL; vfoptionsE.experienceasset=1; fired=0;
-try
-    TransitionPath_Case1_FHorz(PricePathBumped, ParamPathGE, T, V_finalGE, AgentDist_initialGE, jequaloneDist, n_d, n_a, n_z, N_j, d_grid,a_grid,z_grid, pi_z, ReturnFn, FnsToEvaluateGE, GeneralEqmEqnsGE, ParamsGE, DiscountFactorParamNames, AgeWeightParamNames, transpathoptionsS, simoptions, vfoptionsE);
-catch ME
-    fired=contains(ME.message,'not implemented with an experience asset');
-end
-refusalname{end+1}='experienceasset'; refusalfired(end+1)=fired;
+% (an experience asset was refused here until 2026-11-29; local search with an experience asset, and with
+% experienceassetz, is now implemented, and is tested by CoreFHorzTPathExpAssetTests doPart(3)-(4) and
+% CoreFHorzTPathExpAssetzTests doPart(4)-(5))
 % quasi-hyperbolic discounting (Step1's QH branch bypasses the dispatcher)
 vfoptionsE=vfoptionsL; vfoptionsE.exoticpreferences='QuasiHyperbolic'; vfoptionsE.QHadditionaldiscount='beta0'; ParamsE=ParamsGE; ParamsE.beta0=1; fired=0;
 try
