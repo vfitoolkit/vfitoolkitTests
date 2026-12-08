@@ -344,7 +344,7 @@ switchnodes=find(TreeC.nodeS'==2 & [0,TreeC.nodeS(TreeC.nodeparent(2:end))']==1)
 fprintf('Uncertain _tplus1 (f): for scale, at the switch nodes firmA_tminus1 differs from firmA by, should NOT be zero: %.3e \n',max(abs(Apar(switchnodes)-ParamPathNodesC.firmA(switchnodes))))
 
 %% (g) Refusals, each by its message
-err=zeros(1,6);
+err=zeros(1,5);
 tpE=transpathoptions; tpE.stockvars={'q'};
 try
     UncertainTransitionPath_InfHorz(PricePathShaper, ParamPathC, T, T1, T2, pi_SC, 1, AgentDist_initial, n_d,n_a,n_z, d_grid,a_grid,z_grid, pi_z, ReturnFn, FnsToEvaluate, GeneralEqmEqns, GeneralEqmEqns_Transition, Params, DiscountFactorParamNames, tpE, simoptions, vfoptions);
@@ -381,20 +381,11 @@ try
 catch ME
     err(5)=contains(ME.message,'NEITHER a price, NOR a ParamPath parameter, NOR an aggregate');
 end
-GeneralEqmEqns_TransitionE=GeneralEqmEqns_Transition;
-GeneralEqmEqns_TransitionE.AssetPrice=@(q,D,q_tplus1,r_tplus1,K_tplus1) q-(D+q_tplus1)/(1+r_tplus1)+0*K_tplus1; % K is an aggregate (until stage 6d)
-tpE=transpathoptions; tpE.finalvalues.K=1;
-try
-    UncertainTransitionPath_InfHorz(PricePathShaper, ParamPathC, T, T1, T2, pi_SC, 1, AgentDist_initial, n_d,n_a,n_z, d_grid,a_grid,z_grid, pi_z, ReturnFn, FnsToEvaluate, GeneralEqmEqns, GeneralEqmEqns_TransitionE, Params, DiscountFactorParamNames, tpE, simoptions, vfoptions);
-catch ME
-    err(6)=contains(ME.message,'_tplus1 of an aggregate is not yet implemented for uncertain transition paths');
-end
 fprintf('Uncertain _tplus1 (g): transpathoptions.stockvars is refused by name (not yet), should be one: %i \n',err(1))
 fprintf('Uncertain _tplus1 (g): a _tminus1 in the conditions without transpathoptions.initialvalues is refused by name, should be one: %i \n',err(2))
 fprintf('Uncertain _tplus1 (g): D_tminus1 in the conditions, with D a FnsToEvaluate that uses _tplus1, is refused by name, should be one: %i \n',err(3))
 fprintf('Uncertain _tplus1 (g): the same in FnsToEvaluate, by EvalFnOnUncertainTransPath_AggVars_InfHorz, should be one: %i \n',err(4))
 fprintf('Uncertain _tplus1 (g): _tplus1 of a name that is neither a price nor a ParamPath parameter is refused by name, should be one: %i \n',err(5))
-fprintf('Uncertain _tplus1 (g): _tplus1 of an aggregate (K_tplus1) in the conditions is refused (until stage 6d), should be one: %i \n',err(6))
 
 %% (h) _tplus1 of a ParamPath parameter in FnsToEvaluate (stage 6a), EvalFnOnUncertainTransPath_AggVars_InfHorz on the tree of (c)
 % Anext=firmA_tplus1*a: given the child c, the node's aggregate of a times c's firmA. firmA depends on S, so the children
