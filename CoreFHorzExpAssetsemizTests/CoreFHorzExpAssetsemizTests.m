@@ -130,7 +130,7 @@
 % 2026-11-13, regression for the EVmatmul conversion of ValueFnIter/FHorz/ExperienceAssetsemiz/**: TWO runs (see the 2026-10-14 NOTE).
 % Run 1 (2026-11-26, parts 1-4 and 7-11): 1222 checks, 0 failed. Run 2 (2026-11-26, parts 5-6, fresh session, the line below): 327 checks,
 % 1 failed - the known DC2A Policy tie in part 5 (V exactly 0), as on 2026-10-02.
-doPart=[0,0,0,0,1,1,0,0,0,0,0];
+doPart=[1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
