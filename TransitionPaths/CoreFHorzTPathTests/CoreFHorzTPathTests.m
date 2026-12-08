@@ -37,6 +37,7 @@
 % doPart(21): _tminus1 in the ReturnFn and _tplus1 in the discount factor (no figures)
 % doPart(22): _tplus1 of a ParamPath parameter in FnsToEvaluate, GeneralEqmEqns and intermediateEqns (no figures)
 % doPart(23): _tplus1 of an aggregate (and of a CustomModelStats output) in GeneralEqmEqns and intermediateEqns (no figures)
+% doPart(24): transpathoptions.finaleqm, the final stationary general eqm solved jointly with the path (no figures)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -45,7 +46,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -434,6 +435,14 @@ if doPart(23)==1
     fprintf('\n===== doPart(23): _tplus1 of an aggregate in GeneralEqmEqns and intermediateEqns =====\n')
     output=CoreFHorzTPath_AggVarsLeads(T,PricePath,ParamPath,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline);
 end % doPart(23): _tplus1 of an aggregate
+
+%% ===== doPart(24): transpathoptions.finaleqm =====
+if doPart(24)==1
+    fprintf('\n===== doPart(24): transpathoptions.finaleqm, the final stationary general eqm solved jointly with the path =====\n')
+    % Evaluate-only identities against the standard command (z, e, both layouts), a final eqm with no link against
+    % HeteroAgentStationaryEqm_Case1_FHorz, a debt link against an outer loop, and the refusals. See the header of the subcode.
+    output=CoreFHorzTPath_FinalEqm(T,PricePath,ParamPath,n_a,n_z,n_e,N_j,a_grid,z_grid,pi_z,e_grid,pi_e,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline);
+end % doPart(24): transpathoptions.finaleqm
 
 %% Done! Damn that was a lot of tests. Glad that is over.
 
