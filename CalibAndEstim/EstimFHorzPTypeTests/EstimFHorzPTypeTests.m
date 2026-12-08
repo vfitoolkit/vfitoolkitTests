@@ -35,10 +35,11 @@
 % doPart(9): cohort AgeConditionalStats targets of the window and log rows, grouped and per type (the 90th percentile of fnname_2periodAverage, fnname_MperiodAverage_log, fnname_log): truth, the cutoff with M-1, a refusal, whichcombos=0 vs the default =1 identical (both timed)
 % doPart(10): cohort CustomModelStats targets with permanent types (the same function as without cohorts, with the grouped DFJ full-cell autocorrelation): truth, the N_j cutoff, a refusal
 % doPart(11): CrossSectionCovarCorr and AgeConditionalCrossSectionCovarCorr targets of the windows with permanent types (grouped and per type, one restricted, an age-conditional window by start age): truth, J, whichcombos 1 vs 0 identical, a recovery
+% doPart(12): a semi-exogenous state whose SemiExoStateFn is common to the types but has a per-type parameter (a structure, and an N_i-vector), not estimated and estimated: objective zero at the truth, recoveries; the types' employment differs (discriminator)
 %
 % Parts are independent: the setup, the addpaths and the model preamble all sit OUTSIDE the if-blocks and so always run, and no
 % part reads another part's output. Any subset can be run, in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output
 if ~exist('./TestOutput','dir')
@@ -54,7 +55,8 @@ addpath('../../SharedSubcodes/') % CoreSummary, CoreStructLeaves, shared by the 
 addpath('./EstimFHorzPTypeTests_subcodes/')
 addpath('../../CoreFHorzTests/CoreFHorz_ReturnFns/') % the return functions are shared with CoreFHorzTests
 addpath('../CalibFHorzPTypeTests/CalibFHorzPTypeTests_subcodes/') % the shock, initial-distribution and custom-statistics functions are shared with CalibFHorzPTypeTests
-addpath('../../CoreFHorzTests/CoreFHorzTests_Setup/') % CoreFHorzSetup_SemiExoStateFn, for a later semi-exogenous part
+addpath('../../CoreFHorzTests/CoreFHorzTests_Setup/') % CoreFHorzSetup_SemiExoStateFn, for the semi-exogenous model of part 12
+addpath('../../CoreFHorzTests/CoreFHorz_ReturnFns/Semiz_ReturnFns/') % ReturnFn_nod1_noz_noe_semiz for part 12: several banks have a file of that name with other state arguments, so it must be put on the path here (as CalibFHorzPTypeTests does)
 
 %% The model: the CoreFHorzPTypeTests part-22 model on small grids (shared with withMaxLikelihood/)
 EstimFHorzPType_setup
@@ -124,6 +126,12 @@ if doPart(11)==1
     fprintf('\n===== doPart(11): CrossSec window targets, grouped and per type: truth, J, whichcombos 1 vs 0, a recovery =====\n')
     output=EstimFHorzPType_CSWindows(n_d,n_a,n_z,N_j,Names_i,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,PTypeDistParamNames,ReturnFn,jequaloneDist);
 end % doPart(11)
+
+%% ===== doPart(12): a semi-exogenous state with a per-type parameter of the SemiExoStateFn =====
+if doPart(12)==1
+    fprintf('\n===== doPart(12): a semi-exogenous state with a per-type parameter of the SemiExoStateFn (structure and N_i-vector), not estimated and estimated =====\n')
+    output=EstimFHorzPType_SemiExoPerTypeParams(n_a,N_j,Names_i,a_grid,Params,DiscountFactorParamNames,AgeWeightParamNames,PTypeDistParamNames);
+end % doPart(12)
 
 % All looks good!
 
