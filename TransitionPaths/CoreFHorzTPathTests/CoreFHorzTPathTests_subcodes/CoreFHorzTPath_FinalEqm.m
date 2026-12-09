@@ -328,9 +328,12 @@ for ee=1:nref
         V4=struct('ptype1',zeros(n_a,n_z,N_j),'ptype2',zeros(n_a,n_z,N_j));
         msg='input V_final as []';
     elseif ee==14
-        refname{ee}='InfHorz (TransitionPath_InfHorz)';
+        % (transpathoptions.finaleqm is implemented for InfHorz since 2026-12-09, tested in CoreInfHorzTPathTests; this checks
+        % that the InfHorz command reads the option at all: its V_final refusal comes before any model input is read)
+        refname{ee}='a non-empty V_final with InfHorz (TransitionPath_InfHorz)';
         callwhich=3;
-        msg='not yet implemented for InfHorz transition paths';
+        V4=zeros(n_a,n_z);
+        msg='input V_final as []';
     end
     try
         if callwhich==1
