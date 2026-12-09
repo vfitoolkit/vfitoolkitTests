@@ -30,7 +30,6 @@ tvec=1:1:T;
 iv_r=0.045; % deliberately not r in period 1
 transpathoptionsV=transpathoptionsbaseline;
 transpathoptionsV.initialvalues.r=iv_r;
-Params.r_tminus1=iv_r;
 Params.rlag=iv_r;
 xS=[1+0.02*sin(tvec/3); 1-0.03*cos(tvec/4)]; % a price that depends on S, used in the discount factor
 Params.x=1;
@@ -163,7 +162,6 @@ Params.r=0.04; Params.w=1;
 p_eqm=HeteroAgentStationaryEqm_InfHorz(n_d, n_a, n_z, 0, pi_z, d_grid, a_grid, z_grid, ReturnFnU, FnsToEvaluate, GeneralEqmEqns, Params, DiscountFactorParamNames, [], [], [], {'r','w'}, struct(), simoptions, vfoptions);
 Params.r=p_eqm.r;
 Params.w=p_eqm.w;
-Params.r_tminus1=p_eqm.r;
 [~,Policy_init]=ValueFnIter_InfHorz(n_d,n_a,n_z,d_grid,a_grid,z_grid,pi_z,ReturnFnU,Params,DiscountFactorParamNames,[],vfoptions);
 AgentDist_initial=StationaryDist_InfHorz(Policy_init,n_d,n_a,n_z,pi_z,simoptions,Params,[]);
 transpathoptions=transpathoptionsbaseline;

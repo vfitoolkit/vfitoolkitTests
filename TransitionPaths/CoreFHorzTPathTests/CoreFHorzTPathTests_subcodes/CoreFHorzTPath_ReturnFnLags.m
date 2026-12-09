@@ -53,10 +53,9 @@ PricePathQ.q=[linspace(1.02,0.98,floor(T/2)),0.98*ones(1,T-floor(T/2))];
 ParamPathO.qlead=[PricePathQ.q(2:T), PricePathQ.q(T)];
 
 % Every name a ReturnFn or discount factor reads has to be in Params (ReturnFnParamNamesFn checks the ReturnFn
-% ones); the values are those of period 1, or the initial value. Only the stationary solve for V_final reads
-% them, and it uses the unlagged ReturnFn and beta alone.
-Params.r_tminus1=initialvalues.r;
-Params.w_tminus1=initialvalues.w;
+% ones), except a ReturnFn _tminus1 of a price or ParamPath parameter, which the path sets (from
+% transpathoptions.initialvalues in period 1); the values are those of period 1. Only the stationary solve for
+% V_final reads them, and it uses the unlagged ReturnFn and beta alone.
 Params.rlag=ParamPathO.rlag(1);
 Params.wlag=ParamPathO.wlag(1);
 Params.betaadj=ParamPathO.betaadj(1);
@@ -65,7 +64,6 @@ Params.betaadjlead=ParamPathO.betaadjlead(1);
 Params.q=PricePathQ.q(1);
 Params.q_tplus1=PricePathQ.q(2);
 Params.qlead=ParamPathO.qlead(1);
-Params.kappa_j_tminus1=initialvalues.kappa_j;
 Params.kappalag=initialvalues.kappa_j;
 Params.r_tplus1=PricePath.r(2); % only for the refusals (K1, K2), which have to get past ReturnFnParamNamesFn
 Params.assets_tminus1=1;        % only for the refusal (K4)

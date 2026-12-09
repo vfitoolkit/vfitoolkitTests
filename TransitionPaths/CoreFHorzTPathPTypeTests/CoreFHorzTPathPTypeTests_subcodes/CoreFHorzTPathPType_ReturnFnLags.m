@@ -66,17 +66,15 @@ ParamPathA.wlag=[iv_w(1), ParamPath.w(1:T-1); iv_w(2), ParamPath.w(1:T-1)];
 
 %% Parameters
 % Every name a ReturnFn or discount factor reads has to be in Params (ReturnFnParamNamesFn checks the ReturnFn
-% ones). Only the stationary solves for V_final and the initial agent dist read them, and they use the
-% unlagged ReturnFn and beta alone.
-Params.r_tminus1=iv_r(1);
-Params.w_tminus1=iv_w(1);
+% ones), except a ReturnFn _tminus1 of a price or ParamPath parameter, which the path sets (from
+% transpathoptions.initialvalues in period 1). Only the stationary solves for V_final and the initial agent
+% dist read them, and they use the unlagged ReturnFn and beta alone.
 Params.rlag=iv_r(1);
 Params.wlag=iv_w(1);
 Params.betaadj=1;
 Params.betaadj_tplus1=1;
 Params.betaadjlead=1;
 Params.r_tplus1=PricePath.r(2); % only for the refusals (E1, E6), which have to get past ReturnFnParamNamesFn
-Params.x_tminus1=1;             % only for the refusal (E2)
 Params_PT=Params;
 Params_PT.kappa_j=struct();
 Params_PT.kappa_j.low=Params.kappa_j;
