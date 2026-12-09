@@ -58,11 +58,12 @@
 % doPart(9): ReturnFn _tminus1 and discount factor _tplus1 by ptype vs hand-shifted and solo (no figures)
 % doPart(10): _tplus1 of a ParamPath parameter (common and by ptype) in FnsToEvaluate and GeneralEqmEqns vs solo (no figures)
 % doPart(11): _tplus1 of an aggregate (by ptype and pooled) in GeneralEqmEqns and intermediateEqns, vs solo and vs the shifted path (no figures)
+% doPart(12): transpathoptions.finaleqm, the final stationary general eqm (by ptype, pooled) solved jointly with the path (no figures)
 %
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output
 if ~exist('./TestOutput','dir')
@@ -175,6 +176,15 @@ if doPart(11)==1
     fprintf('\n===== doPart(11): _tplus1 of an aggregate in GeneralEqmEqns and intermediateEqns, by ptype and pooled =====\n')
     output=CoreInfHorzTPathPType_AggVarsLeads(T,PricePath,ParamPath,n_a,n_z,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames);
 end % doPart(11): _tplus1 of an aggregate
+
+%% ===== doPart(12): transpathoptions.finaleqm =====
+if doPart(12)==1
+    fprintf('\n===== doPart(12): transpathoptions.finaleqm, the final stationary general eqm solved jointly with the path, by ptype =====\n')
+    % Evaluate-only identities against the standard command given the V_final and finalvalues of the stationary commands
+    % with permanent types, a final eqm with no link against HeteroAgentStationaryEqm_InfHorz_PType, a debt link against an
+    % outer loop, and the refusals. See the header of the subcode.
+    output=CoreInfHorzTPathPType_FinalEqm(T,PricePath,ParamPath,n_a_GE,n_z,a_grid_GE,z_grid,pi_z,Params,DiscountFactorParamNames);
+end % doPart(12): transpathoptions.finaleqm
 
 %% One verdict for the whole run
 % The bank prints a lot of checks; this reads the diary back and says plainly whether the run
