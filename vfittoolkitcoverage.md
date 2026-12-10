@@ -54,6 +54,7 @@ How to read the *latest evidence* column:
 | | withEpsteinZinPreferences | 4 | all 4, 2026-09-23: 7233, 0 | committed |
 | | withAmbiguityAversion | 2 | both, 2026-09-23: 220, 0 | committed |
 | CoreFHorzResidAssetTests | — | 6 | all 6 in one run, 2026-12-10: 681, 0 | committed (`060f42b`) |
+| | withRankDependent | 2 | part 1 2026-12-11: 316, 0; part 2 2026-12-11: 23, 0 | committed (`24e3017`) |
 | CoreFHorzPTypeTests | — | 21 | every part has a 0-failed run: 1–8 and 10–19 2026-09-30, 20–21 2026-10-03, 9 2026-10-16 | committed |
 
 ### InfHorz stationary
@@ -309,6 +310,34 @@ separate code computing the same weights.
   pass on a degenerate model. Every variant prints `Residual asset matters, this should be well
   above zero`, filtered to finite entries because `c > habit*clag` creates real `-Inf` regions.
   The RiskyAsset bank's vacuous `d2recon` calibration is the cautionary case this guards against.
+
+### ResidAsset with RankDependentEUtility — written test-first, green 2026-12-11
+
+Sub-bank `CoreFHorzResidAssetTests/withRankDependent/` (toolkit `52e7f681`, tests `24e3017`; proposal
+`CoreFHorzResidAssetRankDepTests_proposal.md`). **339 checks, 0 failed**: part 1 316, part 2 23.
+V and Policy only, per the exotic-preferences convention (the distribution, stats and SimPanel use
+the objective `pi_z`/`pi_e`, so they are the residual-asset code the main bank already tests).
+
+- **Part 1, six variants** — `{nod1,d1} × {z_noe, noz_e, z_e}` (at least one shock: there has to be
+  a lottery to weight; semiz is refused). Each runs plain/DC/GI/DC+GI and checks DC vs plain and
+  DC+GI vs GI, "residual asset matters", `lowmemory` 1 (and 2 for `z_e`), `ValueFnFromPolicy` (plain
+  and GI), the identity `w(p)=p` vs `exoticpreferences='None'`, pessimism `w(p)=p^2` well away
+  from it, and `V_Jplus1`.
+- **Part 2, special tests** — frozen residual asset vs plain RDEU (4 methods, V and Policy); a
+  hand-written one-period loop (toolkit agrees to `3.6e-15`); a discriminator showing that ranking
+  at the `r` grid points and then interpolating would differ (`6.6e-2`); zero vs positive
+  probability `-Inf`; five refusals.
+- **The order is interpolate onto `rprime` for each `(zprime,eprime)`, then rank and weight** —
+  the exact model. `rprime` depends on the choice and on this period's `(z,e)`, so there is one
+  sort per `(d,a1prime,a1,z,e)`; under GI the sort is at the fine `a1prime`.
+- **Discriminator lesson.** Within one ranking RDEU is linear in the outcomes, so the two orders
+  agree exactly whenever both ends of an `r` interval rank `zprime` the same way. The first version
+  of the test flipped the ranking once, *at* a grid point, and the two agreed to `2.2e-16`; the
+  test value now alternates `(-1)^kk` so the ranking flips inside every interval.
+- **Raws:** 8 in `ValueFnIter/FHorz/ResidualAsset/RankDependentEUtility/` (`{plain,DC1,GI1,DC1_GI1} ×
+  {d1,nod1}`, each handling z and/or e), not in the raw-count table below, which has no RDEU
+  column. Still refused: semiz, and more than one standard endogenous state alongside the residual
+  asset.
 
 
 ### Column meanings
@@ -1190,7 +1219,8 @@ ReturnFn returns `-Inf` wherever `c<=0`, so the plain max is `Inf` and silently 
 - ~~ResidualAsset: blocker, 60 raws to write, `ValueFnFromPolicy` gate, `noz`/`e` builders,
   downstream gaps (StationaryDist noz/semiz/GI, SimPanel), DC/GI silently ignored, `lowmemory=2`
   returning zeros.~~ **All closed 2026-12-10** (toolkit `5b540514`, bank `060f42b`; 681 checks, 0
-  failed). What is left for the family: QH/EZ mirrors (none exist), the with2A1 tier (two standard
+  failed). RankDependentEUtility added 2026-12-11 (`52e7f681`, sub-bank `24e3017`, 339/0; no
+  semiz). What is left for the family: QH/EZ mirrors (none exist), the with2A1 tier (two standard
   assets alongside the residual asset; DC/GI and the `_e`/`_ze` raws currently refuse `l_a1>1`), two
   residual assets (`l_r>1`), and transition paths.
 - **`CreaterprimePolicyResidualAsset_Case1` converted to `z_gridvals` 2026-08-25 (green 2026-12-10).** It was
