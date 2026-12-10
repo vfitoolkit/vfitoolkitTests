@@ -53,7 +53,7 @@ How to read the *latest evidence* column:
 | CoreFHorzRiskyAssetTests | — | 6 | parts 1–3 2026-09-29: 472, 0; parts 4–6 2026-10-02: 939, 0 | committed |
 | | withEpsteinZinPreferences | 4 | all 4, 2026-09-23: 7233, 0 | committed |
 | | withAmbiguityAversion | 2 | both, 2026-09-23: 220, 0 | committed |
-| CoreFHorzResidAssetTests | — | 4 | **never run**: test-first, 4 of 64 raws exist | **untracked** |
+| CoreFHorzResidAssetTests | — | 6 | all 6 in one run, 2026-12-10: 681, 0 | committed (`060f42b`) |
 | CoreFHorzPTypeTests | — | 21 | every part has a 0-failed run: 1–8 and 10–19 2026-09-30, 20–21 2026-10-03, 9 2026-10-16 | committed |
 
 ### InfHorz stationary
@@ -149,7 +149,7 @@ driver because they run out of GPU memory. They are counted, but have never run.
 | ExpAssetze | 4+4x | 4+16x | 4+2x (1 OOM) | 8+8x | 20 | 30 | 20/20 | 20 + 12 QH | 32 | 12 | — | — | — |
 | ExpAssetsemiz | 8+4x | 8+6x | 8+2x (1 OOM) | 16+6x | 40 | 18 | 40/40 | 40 + 24 QH | 64 | 24 | — | — | — |
 | RiskyAsset | 16+0x | 16+25x | 16+4x | — | 48 | 29 | 48/48 | 32 + 32 EZ | 128 | none | 50 | — | — |
-| ResidAsset | n/a | 16+22x | — | — | 16 | 22 | 16/16 ‡ | 16 | 4 ‡‡ | none | — | — | — |
+| ResidAsset | n/a | 16+22x | — | — | 16 | 22 | 16/16 | 16 | 32 ‡‡ | none | — | — | — |
 | **total** | | | | | **396** | **247** | **396/396** | **640** | | **222** | **74** | **16** | **58** |
 
 643 subtests in the main banks, plus 222 QH, 74 EZ, 16 AA and 58 GP = **1013**. Of the
@@ -169,9 +169,8 @@ both are implemented and have run. ExpAssetz and ExpAssetze were the last two wh
 short of a full raw set — the missing nosemiz 1A tiers landed in `6031762b` (2026-09-01) and both
 banks are green. All six families now sit at exactly 2× their core raw count.
 
-‡ written but not runnable — `SimulateTimeSeries/` has no `residualasset` support at all.
-‡‡ the bank is written test-first against 64 raws; the toolkit has 4 (this said 2 until
-2026-09-01 — the raw-count table below had already been updated to 4 and this footnote had not).
+‡‡ 32 raw files covering all 64 (shock/decision × solver tier) combinations: the `_e` raws handle
+both noz and z, and the SemiExo `_ze` raws handle every combination of with/without z and e.
 See below.
 
 **The RiskyAsset with2A tier is complete and GPU-green** (2026-08-19).
@@ -207,13 +206,14 @@ Directory-name trap when recounting: the baseline uses `With2A_subcodes`, the Ex
 uses `With2A1_subcodes`. A tier rule that matches only one spelling silently collapses the
 baseline's 16 `with2A` variants into `withA1`.
 
-## ResidAsset — new bank, written test-first (2026-08-25)
+## ResidAsset — written test-first (2026-08-25), green 2026-12-10
 
 `CoreFHorzResidAssetTests` exists: **70 files, 16 variants, 22 cross-tests, 661 exact checks**,
-figures 1–16. It was briefly the only test-first bank in the suite; `CoreFHorzAmbiguityTests`
-(9 files) joined it on 2026-08-28 — and left again on 2026-09-01, when its solver wave landed and
-the bank ran GPU-green first try. **ResidAsset is once more the only bank whose solver does not
-yet exist** — 4 of a needed 64 raws.
+figures 1–16. It was written before most of its solver existed (4 of the 64 raws). The rest of
+the solver and all the downstream support were written against it in 2026-12 (toolkit `5b540514`,
+bank `060f42b`), and **all six parts ran green in one GPU run on 2026-12-10: 681 checks, 0 failed;
+629 of the 661 identities exactly zero, the other 32 below 1e-10** (largest 3.6e-12, cross-test 4
+with GI). The 20 checks beyond the 661 are the 16 `close to zero` lines and 4 flags.
 
 | | |
 |---|---|
@@ -224,12 +224,13 @@ yet exist** — 4 of a needed 64 raws.
 | `close to zero` convergence lines | 16 |
 | anti-vacuity guards | 16 |
 
-**Nothing here has been run, and nothing can be.** `CreateResidualAssetFnMatrix_Case1.m:11`
-references `d_gridvals` before it is defined on line 14 (the parameter is named `d_grid`), and
-both raws call it at every `jj`, so *every* residual-asset solve currently errors. That defect
-has been live in the working tree for months; the family had no test bank, which is exactly why
-nothing caught it. One-line fix: rename the parameter to `d_gridvals` and delete line 14 — the
-callers already pass gridvals, so re-converting would double-convert.
+Before this bank, *every* residual-asset solve errored: `CreateResidualAssetFnMatrix_Case1` used
+`d_gridvals` before defining it, live in the working tree for months because the family had no
+tests. Building against the bank also found a real economics bug: the original z raws evaluated
+`rprime` at *next* period's z (they interpolated with `rprime` indexed at `zprime` before taking
+the expectation), so `LifeCycleModel38`'s answers were wrong whenever `rprimeFn` depends on z.
+The `ValueFnFromPolicy` checks with z are what pin the fix: V from Policy reproduces V exactly only
+when both evaluate `rprime` at this period's z.
 
 ### Why there is no noa1 tier
 
@@ -238,27 +239,34 @@ standard asset's *choice* and there has to be a standard asset for it to be a re
 `isscalar(n_a)` the dispatcher sets `n_a1=0`, `N_a=prod(0)=0`, and the return-fn matrix
 collapses. Structural, like `CoreFHorzTests` — not a missing raw. `with2A1` is deferred.
 
-### What the bank assumes and the toolkit does not have
+### What the bank needed, and what was built (2026-12)
 
-| | today | assumed |
+| | before | now |
 |---|---|---|
-| VFI raws | 2 (`_raw`, `_nod_raw`) | 64 |
+| VFI raws | 2 (`_raw`, `_nod_raw`), z only, base only | 32 files covering all 64 combinations |
 | solver tiers | base only | base, DC1, GI1, DC1_GI1 |
 | `z` | mandatory (explicit `error`) | optional |
-| `e` | raw calls commented out | supported |
-| `semiz` | nothing | supported |
-| `lowmemory` | 0 and 1, no `else` | full ladder |
-| SimPanel | none | supported |
-| `ValueFnFromPolicy` | no `residualasset` branch | supported |
-| StationaryDist | `z`/`e`; errors on `N_z==0` and on `gridinterplayer==1` | all combos + GI |
+| `e` | raw calls commented out | supported (`_e` raws, with or without z) |
+| `semiz` | nothing | supported (`ResidAssetSemiExo/*_ze_raw`, with or without z and e) |
+| `lowmemory` | 0 and 1, no `else` | 0–3; loops over blocks of the exogenous state, so every level gives exactly the same answer |
+| SimPanel | none | `SimPanelIndexes_FHorz_ResidAsset`, every combination incl. GI |
+| `ValueFnFromPolicy` | no `residualasset` branch | `ValueFnFromPolicy_FHorz_ResidAsset` (+ `_ze`), incl. GI |
+| StationaryDist | `z`/`e`; errors on `N_z==0` and on `gridinterplayer==1` | all combinations + GI (semiz via the SemiExo nProbs iterations) |
 
 64 = 8 shock/decision combos × {base, DC1, GI1, DC1_GI1} × {nosemiz, SemiExo}, which is exact
 parity with ExperienceAsset's own withA1 tier (64 of its 128).
 
+How the raws work: the exogenous state is one joint `S=(semiz,z,e)`. The expectation of next
+period V is taken over `eprime`, then over `(semiz,z)prime` (semiz transitions given `dsemiz`), and
+only then interpolated onto `rprime=rprimeFn(d,a1prime,a1,S)` at this period's S. DC is on `a1` for
+each `(r,S)`; the GI layer evaluates `rprime` at the fine `a1prime` (`CreateResidualAssetFnMatrix_GI`)
+and interpolates V in `a1prime` then `r`, which is also what StationaryDist and SimPanel use. The `_e`
+and `_ze` raws were generated from one template, so the four tiers share their arithmetic exactly.
+
 ### The cross-tests, and why this bank leans on them
 
-With one solver tier and a one-step `lowmemory` ladder there is very little *internal* agreement
-to check, so the oracles do the work here more than in any other bank:
+The bank was written when there was one solver tier and a one-step `lowmemory` ladder, so the
+oracles were designed to do the work here more than in any other bank:
 
 | # | test | files | checks |
 |---|---|---|---|
@@ -275,19 +283,19 @@ Cross-test 4 is the load-bearing one. `rprimeFn` cannot see `r` and `aprimeFn(d2
 transition is memoryless**, i.e. `phi1*(1-d2)` on both sides. Both then map `d2` to the same
 value by the same lower-point-plus-probability scheme, share the same ReturnFn (`r` and `a2`
 occupy the same argument slot), and produce the same Policy channels. It runs at all four solver
-tiers, so it is also the acceptance test for each tier of raws as they land. If it ever returns
-~1e-16 rather than 0, diff `CreateResidualAssetFnMatrix_Case1` against
-`CreateExperienceAssetFnMatrix_Case1` before suspecting the residual asset: they are separate
-code computing the same weights.
+tiers, so it is also the acceptance test for each tier of raws. As of 2026-12-10 it is exactly 0 at
+the base and DC tiers and 1e-13 to 4e-12 with GI and DC+GI: with GI the two families interpolate in
+a different order, so rounding-level differences are expected there. Anything much above that, diff
+`CreateResidualAssetFnMatrix_Case1` against `CreateExperienceAssetFnMatrix_Case1` first: they are
+separate code computing the same weights.
 
 ### Conventions this bank pins down
 
 - **`ReturnFn(d..., a1prime, a1, r, semiz, z, e, params...)`** and **`rprimeFn` = the same list
   minus `r`.** That absence is the family's defining feature. `semiz` and `e` must both be
   inputs, because `r` is a budget residual and both shift the budget. The
-  `rprimeFnParamNames` split currently assumes `(l_d+l_a1+l_a1+l_z)` and needs
-  `(l_d+l_a1+l_a1+l_semiz+l_z+l_e)` — in the VFI *and* in `StationaryDist_FHorz_ResidAsset`,
-  which keeps its own copy (with a comment claiming the leading inputs are `(d2,a2)`).
+  `rprimeFnParamNames` split is `(l_d+l_a1+l_a1+l_semiz+l_z+l_e)` everywhere (VFI,
+  ValueFnFromPolicy, StationaryDist and SimPanel each keep their own copy).
 - **The residual asset has no decision of its own.** No `d2` analog: `n_d` is `0` / `d1` /
   `dsemiz` / `[d1,dsemiz]`, semiz decision last. `nod1_noz_noe_nosemiz` has no `d` at all.
 - **`n_r>=2` is required** — `r_griddiff=r_grid(2:end)-r_grid(1:end-1)` is empty at `n_r=1`. The
@@ -295,7 +303,7 @@ code computing the same weights.
   cross-test 5 freezes `rprimeFn` rather than shrinking the grid.
 - **`rprime` depends on `a1prime`**, so the arrays scale with `n_a(1)` **squared** — ExpAsset's
   `aprimeFn` arrays scale with `n_d2*n_a2`. `n_a_big` is 151, not the 1001 the ExpAsset bank
-  uses, and `d1_z_e_semiz` is the expected OOM point.
+  uses. `d1_z_e_semiz` was the expected OOM point; it ran without trouble on 2026-12-10.
 - **The anti-vacuity guard is new here and worth copying.** `habit=0.2` is what makes the
   residual asset payoff-relevant; without it `V` would not vary in `r` and all 661 checks would
   pass on a degenerate model. Every variant prints `Residual asset matters, this should be well
@@ -406,10 +414,13 @@ Recounted 2026-08-18 against the **working tree**, which includes 124 uncommitte
 ExperienceAssetz re-counted 2026-08-19 after the QH semiz work landed (commit `2f291d33`):
 168 total, 104 QH (40 nosemiz + 64 semiz), 64 core. ExperienceAsset re-counted 2026-08-25 after
 the QH work landed (`5cada730`): 400 total, 256 QH, 128 core — it had 0 QH raws when this table
-was first written. ResidualAsset added 2026-08-25: 2 raws, and they do not currently run.
+was first written. ResidualAsset added 2026-08-25: 2 raws, and they did not then run.
 
 Re-counted 2026-08-31. ExperienceAssetu went 128 → 384 (`71856d75` nosemiz, `2aaecbc6` SemiExo);
 ExperienceAssetsemiz 64 → 192 (`d5cef0af`); ResidualAsset 2 → 4.
+
+Re-counted 2026-12-10: ResidualAsset 4 → 32 (`5b540514`; the two old SemiExo raws were replaced by
+the `_ze` raws and deleted).
 
 Re-counted 2026-09-01: AmbiguityAversion's 6 old-style raws were deleted and replaced by 24
 modern ones ({plain, DC1, GI1, DC1_GI1} × {nod,d} × {z, noz_e, z_e}), all mechanical transforms
@@ -479,7 +490,7 @@ added no new files.
 | ExperienceAssetze | 96 | 64 | 0 | 0 | 0 | 32 |
 | ExperienceAssetsemiz | 192 | 128 | 0 | 0 | 0 | 64 |
 | RiskyAsset | 208 | 0 | 80 | 0 | 0 | 128 |
-| ResidualAsset | 4 | 0 | 0 | 0 | 0 | 4 |
+| ResidualAsset | 32 | 0 | 0 | 0 | 0 | 32 |
 
 **Every experience-asset family is now at exactly 2× its core count** — one Naive and one
 Sophisticated raw per exponential raw, which is the expected ratio. The two families that were
@@ -1036,7 +1047,7 @@ ReturnFn returns `-Inf` wherever `c<=0`, so the plain max is `Inf` and silently 
   missed the EZ side entirely): all 32 in `CoreFHorzTests_subcodes`, all 32 in its QH mirror
   (committed `daa90d5`), all 16 in its EZ mirror, 32 in the RiskyAsset main bank plus 32 in the
   RiskyAsset EZ mirror (both banks' noa1 and withA1 tiers incl. semiz; the with2A1 tier has
-  none), and all 16 in the ResidAsset bank (240 checks, unrun).
+  none), and all 16 in the ResidAsset bank (240 checks, green 2026-12-10).
   ResidAsset was the first family to get V_Jplus1 coverage from day one rather than retrofitted;
   do the same for any new bank (AmbiguityAversion did: cross-test 4 covers its V_Jplus1
   branches, since 2026-09-02 at ALL solver tiers in both its 1A and 2A models — and that
@@ -1176,44 +1187,13 @@ ReturnFn returns `-Inf` wherever `c<=0`, so the plain max is `Inf` and silently 
   seven siblings exist. Looks like an oversight rather than a deliberate omission.
 - ~~RiskyAsset is the one bank that recently ran clean to completion.~~ No longer true. The suite
   index lists the most recent run of every bank.
-- **ResidualAsset blocker: FIXED in the working tree 2026-08-25, not yet run.**
-  `CreateResidualAssetFnMatrix_Case1` used `d_gridvals` before defining it; the parameter is now
-  named `d_gridvals` and the redundant `CreateGridvals` line is gone (the callers already pass
-  gridvals). `LifeCycleModel38` is the smoke test and has not been run yet.
-  Also fixed alongside it: the `rprimeFnParamNames` split now counts `semiz` and `e`
-  (`l_d+l_a1+l_a1+l_semiz+l_z+l_e`) in the VFI *and* the StationaryDist copy, and
-  `divideandconquer=1`/`gridinterplayer=1` now error for `residualasset` instead of being
-  silently ignored.
-- **ResidualAsset: 60 raws to write.** 4 exist as of 2026-08-25 (all unrun): the two z-only
-  nosemiz raws (`_raw`, `_nod1_raw` — renamed from `_nod_raw` for ExperienceAsset parity, both
-  now closing their `lowmemory` ladder with an `else error`), plus two new SemiExo z-only raws
-  and a `ValueFnIter_FHorz_ResidAssetSemiExo` dispatcher. Remaining order:
-  the 4 `noz`/`e` base raws + 4 SemiExo → DC1 (16) → GI1 (16) → DC1_GI1 (16), with cross-test 4
-  (vs ExperienceAsset) as the acceptance test at each tier.
-- **`ValueFnFromPolicy_FHorz` is the real gate on the ResidAsset bank, not the raws.** Every
-  variant subcode calls it four lines after its first solve, so with no `residualasset` branch
-  there *no* variant subtest can print anything, however many raws exist. Until it is written,
-  the only runnable things are `LifeCycleModel38` and the base-solver tier of cross-test 4.
-  It should be done before, not after, the remaining raws.
-- **The `noz`/`e` base raws need two builder files first.** ExperienceAsset has the full
-  `{_Disc, _Disc_e, _Disc_noz}` ReturnFnMatrix family; ResidualAsset has only `_Disc`, so
-  `CreateReturnFnMatrix_ResidAsset_Disc_noz` and `..._Disc_e` have to be written (~1,650 lines
-  of arrayfun dispatch between them), and `CreateResidualAssetFnMatrix_Case1` has to dispatch to
-  them rather than hardcoding `_Disc`.
-- **ResidualAsset downstream gaps**, in the order the subcodes need them: `StationaryDist`
-  `N_z==0` paths and a `..._ResidAssetSemiExo` sibling and the `gridinterplayer==1` path (all
-  three currently `error`); semiz and GI shapes for `EvalFnOnAgentDist`/`LifeCycleProfiles`; a
-  `residualasset` branch in `ValueFnFromPolicy_FHorz`; and SimPanel, which is the only one that
-  is genuinely new code rather than a shape fix (a residual-asset panel has to evolve `r` by
-  drawing the lower/upper `r_grid` point with `rprimeProbs`).
-- **`divideandconquer=1` and `gridinterplayer=1` are silently ignored with `residualasset`** —
-  `ValueFnIter_Case1_FHorz` returns at line 544 before either is consulted, so the user gets a
-  base solve and no warning. `StationaryDist` *does* error on `gridinterplayer==1`, so the two
-  halves of the toolkit disagree about whether GI is an error or a no-op.
-- **`lowmemory=2` silently returns `V=zeros` in both residual-asset raws** — the
-  `if lowmemory==0 ... elseif lowmemory==1` has no `else`. Every new raw should close the ladder
-  with an `else error(...)`.
-- **`CreaterprimePolicyResidualAsset_Case1` converted to `z_gridvals` 2026-08-25 (unrun).** It was
+- ~~ResidualAsset: blocker, 60 raws to write, `ValueFnFromPolicy` gate, `noz`/`e` builders,
+  downstream gaps (StationaryDist noz/semiz/GI, SimPanel), DC/GI silently ignored, `lowmemory=2`
+  returning zeros.~~ **All closed 2026-12-10** (toolkit `5b540514`, bank `060f42b`; 681 checks, 0
+  failed). What is left for the family: QH/EZ mirrors (none exist), the with2A1 tier (two standard
+  assets alongside the residual asset; DC/GI and the `_e`/`_ze` raws currently refuse `l_a1>1`), two
+  residual assets (`l_r>1`), and transition paths.
+- **`CreaterprimePolicyResidualAsset_Case1` converted to `z_gridvals` 2026-08-25 (green 2026-12-10).** It was
   the only member of the `CreateXprimePolicy*` family taking a stacked `z_grid` — every sibling
   (`...ExperienceAssetz`, `...ze`, `...InheritanceAsset`, and the `_J` variants) takes gridvals.
   It sliced marginals onto *separate* dimensions, which silently tensor-products them and so
@@ -1228,14 +1208,12 @@ ReturnFn returns `-Inf` wherever `c<=0`, so the plain max is `Inf` and silently 
   branch of `CreaterprimePolicyResidualAsset_Case1` — one of ~100 — and overwrote a single
   policy-derived `d` value with the first grid point, commented only `% Requires special
   treatment`. No reading of the surrounding code makes it correct; it looks like a debugging
-  leftover. If it was in fact papering over something, cross-test 4 (ResidAsset vs ExperienceAsset)
-  will catch it: a one-element `rprime` discrepancy shows up as a non-zero `StationaryDist`
-  comparison against a family that does not have the line.
-- **One residual-asset defect still open.** `CreaterprimePolicyResidualAsset_Case1` guards its
-  `a4` case with `if l_a>=1` (should be `l_a>=4`), so `l_a==3` reaches an undefined `a4grid`.
-  Unreachable from the bank as scoped (needs three standard endogenous assets).
-  Also still cosmetic-but-misleading: `CreateResidualAssetFnMatrix_Case1` names its parameter
-  `z_grid` while every caller passes `z_gridvals_J(:,:,jj)`.
+  leftover. Confirmed 2026-12-10: cross-test 4 (ResidAsset vs ExperienceAsset) agrees exactly,
+  StationaryDist included, without it.
+- ~~`CreaterprimePolicyResidualAsset_Case1` guards its `a4` case with `if l_a>=1`.~~ Fixed to
+  `l_a>=4` in `5b540514`. Still cosmetic-but-misleading: `CreateResidualAssetFnMatrix_Case1` names
+  its parameter `z_grid` while every caller passes joint gridvals (`z_gridvals_J(:,:,jj)`, or the
+  joint (semiz,z,e) gridvals).
 - **OOM ceiling**: every ExpAsset bank's largest `d1_z_e` + 2A/semiz variant exceeds GPU
   memory. Where it lands matters: in ExpAsset/ExpAssetU it hits a *leading* brute-force
   baseline and takes the rest of the script with it; in ExpAssete/ExpAssetz/ExpAssetsemiz
