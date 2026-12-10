@@ -36,6 +36,7 @@ How to read the *latest evidence* column:
 | | withEpsteinZinPreferences | 7 | all 7, 2026-09-23: 4332, 0 | committed |
 | | withAmbiguityAversion | 4 | all 4, 2026-09-23: 428, 0 | committed |
 | | withGulPesendorferPrefs | 8 | all 8, 2026-09-23: 1034, 0 | committed |
+| | withRankDependent | 2 | part 1 2026-12-10: 226, 0; part 2 2026-12-10: 80, 0 | committed |
 | CoreFHorzExpAssetTests | — | 19 | full run 2026-10-01 (`ef38eea`): 2446, 1 (fig 42 DC2A tie); the five with2A2 parts 930, 0 | committed |
 | | withQuasiHyperbolicDiscounting | 6 | part 6, 2026-10-02: 783, 3; parts 1–5 pre-CoreSummary | driver modified |
 | | withGulPesendorferPrefs | 3 | all 3, 2026-09-25: 506, 0 | committed |
