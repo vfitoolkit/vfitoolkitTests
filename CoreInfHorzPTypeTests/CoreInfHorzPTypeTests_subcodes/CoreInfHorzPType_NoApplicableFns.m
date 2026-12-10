@@ -11,7 +11,7 @@ function output=CoreInfHorzPType_NoApplicableFns(n_a,n_z,a_grid,z_grid,pi_z,Para
 %       (heteroagentoptions.maxiter=0) with a condition conditional on ptype (heteroagentoptions.GEptype): identical,
 %       and the high type's by-ptype condition sees zero capital
 %   EvalFnOnAgentDist_AllStats_InfHorz_PType            the grouped Mean and StdDeviation with one type absent (either
-%       order) equal the other type's own
+%       order) equal the other type's own; and (2026-12-10) every grouped statistic, unrestricted and restricted
 % Two types differing by the per-type wage w_pt of the bank setup, no d, with z.
 
 Names_i={'low','high'};
@@ -81,6 +81,61 @@ fprintf('No applicable fns, InfHorz AllStats, the second type absent: grouped St
 fprintf('No applicable fns, InfHorz AllStats, the first type absent: grouped Mean vs the high type''s, this should be zero: %.3e \n',abs(AllStatsHighOnly.assetshigh.Mean-AllStatsHighOnly.assetshigh.high.Mean))
 fprintf('No applicable fns, InfHorz AllStats, the first type absent: grouped StdDeviation vs the high type''s, this should be zero: %.3e \n',abs(AllStatsHighOnly.assetshigh.StdDeviation-AllStatsHighOnly.assetshigh.high.StdDeviation))
 fprintf('No applicable fns, InfHorz AllStats: for scale, the high type''s StdDeviation of assets is not zero, should NOT be zero: %.3e \n',AllStatsHighOnly.assetshigh.high.StdDeviation)
+
+%% EvalFnOnAgentDist_AllStats_InfHorz_PType: EVERY grouped statistic of a function of one type equals that type's own,
+% unrestricted and with a conditional restriction. Until 2026-12-10 the pooled weights were not normalised, so the grouped
+% Median, quantiles and shares were computed from a distribution of mass ptypeweights(that type) (only the Mean and
+% StdDeviation, recomputed directly, were right); the restricted ones were normalised by the restricted mass of every type.
+simoptionsR=struct();
+simoptionsR.conditionalrestrictions.highz=@(aprime,a,z) (z>1.001); % the top two of the five z values
+AllStatsLowOnlyR=EvalFnOnAgentDist_AllStats_InfHorz_PType(Dist_PT,Policy_PT,FnsLowOnly,Params,n_d,n_a,n_z,Names_i,d_grid,a_grid,z_grid,simoptionsR);
+AllStatsHighOnlyR=EvalFnOnAgentDist_AllStats_InfHorz_PType(Dist_PT,Policy_PT,FnsHighOnly,Params,n_d,n_a,n_z,Names_i,d_grid,a_grid,z_grid,simoptionsR);
+statnames={'Mean','Median','RatioMeanToMedian','Variance','StdDeviation','LorenzCurve','Gini','Minimum','Maximum','QuantileCutoffs','QuantileMeans'};
+moreineqnames={'Top1share','Top5share','Top10share','Bottom50share','Percentile50th','Percentile90th','Percentile95th','Percentile99th'};
+for cc=1:4
+    if cc==1
+        G=AllStatsLowOnlyR.assetslow; H=AllStatsLowOnlyR.assetslow.low; cmd='the second type absent';
+    elseif cc==2
+        G=AllStatsHighOnlyR.assetshigh; H=AllStatsHighOnlyR.assetshigh.high; cmd='the first type absent';
+    elseif cc==3
+        G=AllStatsLowOnlyR.highz.assetslow; H=AllStatsLowOnlyR.highz.assetslow.low; cmd='the second type absent, restricted';
+    else
+        G=AllStatsHighOnlyR.highz.assetshigh; H=AllStatsHighOnlyR.highz.assetshigh.high; cmd='the first type absent, restricted';
+    end
+    ncompared=0; nmismatch=0; maxdiff=0;
+    for ss=1:(length(statnames)+length(moreineqnames))
+        if ss<=length(statnames)
+            inG=isfield(G,statnames{ss}); inH=isfield(H,statnames{ss});
+            if inG && inH
+                g=gather(G.(statnames{ss})); h=gather(H.(statnames{ss}));
+            end
+        else
+            sname=moreineqnames{ss-length(statnames)};
+            inG=isfield(G,'MoreInequality') && isfield(G.MoreInequality,sname);
+            inH=isfield(H,'MoreInequality') && isfield(H.MoreInequality,sname);
+            if inG && inH
+                g=gather(G.MoreInequality.(sname)); h=gather(H.MoreInequality.(sname));
+            end
+        end
+        if inG~=inH
+            nmismatch=nmismatch+1;
+        elseif inG && inH
+            if ~isequal(size(g),size(h))
+                nmismatch=nmismatch+1;
+            else
+                d=abs(g-h);
+                d(isnan(g) & isnan(h))=0;
+                d(isnan(g)~=isnan(h))=Inf;
+                maxdiff=max(maxdiff,max(d(:)));
+                ncompared=ncompared+1;
+            end
+        end
+    end
+    fprintf('No applicable fns, InfHorz AllStats, %s: every grouped statistic vs that type''s, max abs difference over %i statistics, this should be zero: %.3e \n',cmd,ncompared,maxdiff)
+    fprintf('No applicable fns, InfHorz AllStats, %s: statistics in one but not the other, this should be zero: %i \n',cmd,nmismatch)
+    fprintf('No applicable fns, InfHorz AllStats, %s: no statistic compared, this should be zero: %i \n',cmd,ncompared==0)
+end
+fprintf('No applicable fns, InfHorz AllStats: the restriction restricts, high type Median restricted vs not, should NOT be zero: %.3e \n',gather(abs(AllStatsHighOnlyR.highz.assetshigh.high.Median-AllStatsHighOnlyR.assetshigh.high.Median)+abs(AllStatsHighOnlyR.highz.assetshigh.high.Mean-AllStatsHighOnlyR.assetshigh.high.Mean)))
 
 output=struct();
 

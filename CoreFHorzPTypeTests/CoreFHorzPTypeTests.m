@@ -48,11 +48,13 @@
 % doPart(20): grouped CrossSection and AutoCorr commands, via z-identity
 % doPart(21): simoptions.whichcombos (and per-combination whichstats) across the PType commands: LifeCycleProfiles, AllStats, AggVars, AutoCorr, CrossSection, AgeConditional CrossSection, vs their full runs; every command also with the trailing type dimension (N_i+1 slots: types, then grouped; a grouped slot forces every type)
 % doPart(22): a ptype with no applicable FnsToEvaluate (absent equals zero): AggVars, ValuesOnGrid, SimPanel, general eqm (pooled and GEptype)
+% doPart(23): grouped AllStats and LifeCycleProfiles of a function that applies to only some ptypes equal those of that ptype (every statistic, unrestricted and restricted)
+% doPart(24): the same for EvalFnOnAgentDist_AllStats_MixHorz_PType (one infinite-horizon, one finite-horizon type)
 %
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output
 if ~exist('./TestOutput','dir')
@@ -264,6 +266,23 @@ if doPart(22)==1
     % AggVars, ValuesOnGrid, SimPanelValues (also a mixed case) and HeteroAgentStationaryEqm_Case1_FHorz_PType must agree
     output=CoreFHorzPType_NoApplicableFns(n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,PTypeDistParamNames);
 end % doPart(22): a ptype with no applicable FnsToEvaluate (absent equals zero)
+
+%% ===== doPart(23): grouped stats of a function that applies to only some ptypes =====
+if doPart(23)==1
+    fprintf('\n===== doPart(23): grouped stats of a function that applies to only some ptypes =====\n')
+    %% 23. A function of the high type only: its grouped AllStats and LifeCycleProfiles (every statistic, unrestricted and with a
+    % conditional restriction) equal its high-type stats. Until 2026-12-10 the grouped AllStats pooled weights were not normalised,
+    % so the grouped Median, quantiles and shares of such a function were computed from a distribution of mass ptweights(high)
+    output=CoreFHorzPType_PartialFnsGroupedStats(n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,PTypeDistParamNames);
+end % doPart(23): grouped stats of a function that applies to only some ptypes
+
+%% ===== doPart(24): MixHorz grouped stats of a function that applies to only one ptype =====
+if doPart(24)==1
+    fprintf('\n===== doPart(24): MixHorz grouped stats of a function that applies to only one ptype =====\n')
+    %% 24. As part 23 for EvalFnOnAgentDist_AllStats_MixHorz_PType, with one infinite-horizon and one finite-horizon type: a function of
+    % one type only has, as its grouped stats, that type's stats (every statistic, unrestricted and restricted, each type in turn)
+    output=CoreFHorzPType_MixHorzPartialFnsGroupedStats(n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,PTypeDistParamNames);
+end % doPart(24): MixHorz grouped stats of a function that applies to only one ptype
 
 % All looks good!
 

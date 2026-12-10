@@ -30,7 +30,7 @@
 % doPart(13): SimPanelValues PType (new command)
 % doPart(14): grouped CrossSection and AutoCorr PType, via z-identity
 % doPart(15): simoptions.whichcombos (and per-combination whichstats) in AllStats, AggVars, AutoCorr and CrossSection PType, with the type dimension
-% doPart(16): a ptype with no applicable FnsToEvaluate (absent equals zero): the general eqm, pooled and with GEptype; AllStats grouped Mean and StdDeviation
+% doPart(16): a ptype with no applicable FnsToEvaluate (absent equals zero): the general eqm, pooled and with GEptype; AllStats grouped Mean and StdDeviation, and every grouped statistic (unrestricted and restricted)
 % Parts 10-14 test the four commands new 2026-10-07 (written test first).
 %
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
