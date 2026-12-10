@@ -26,6 +26,9 @@
 % doPart(11): StatsFromWeightedGrid unit tests (hand-built distributions, plus GPU runtimes)
 % doPart(12): simoptions.conditionalrestrictions in every statistic vs brute force: CrossSection, AgeConditional CrossSection, AllStats, LifeCycleProfiles, and the AutoCorrTransProbs brute forces without and with semiz (restriction pages of whichcombos are in doPart(13))
 % doPart(13): simoptions.whichcombos (and per-combination whichstats) in the single-type stats commands: LifeCycleProfiles, AllStats, AggVars, AutoCorr (start-age dimension), CrossSection, AgeConditional CrossSection, vs their full runs
+% doPart(14): with3A nosemiz (figs 33-40): THREE standard endogenous states, DC/GI/DC+GI vs the plain solver (added 2026-12-10)
+% doPart(15): with3A semiz (figs 41-48)
+% doPart(16): with3A refusals (five standard endo states with DC/GI; quasi-hyperbolic and transition path with three and DC)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so Fig 20
 % is the same test whatever doPart says, and a png from a previous run is never overwritten by a
@@ -34,7 +37,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -474,6 +477,145 @@ if doPart(13)==1
     % is always filled, broadcast inputs equal their expansions, invalid inputs error. The PType counterpart is CoreFHorzPTypeTests part 21.
     output=CoreFHorz_WhichCombos(n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames);
 end % doPart(13): simoptions.whichcombos in the single-type stats commands
+
+%% with3A: THREE standard endogenous states (2026-12-10)
+% The DC2A/GI2A/DC2A_GI2A codes Kron the second and third standard endogenous states together into
+% one 'a2' (DC and GI act on the first only). These are the with2A models with a genuine THIRD asset
+% a3 (2 points, price 0.5, utility phi3*a3 during working ages), and a2 on 3 points. The two sizes
+% differ (3 vs 2) on purpose, so an a2/a3 order mix-up changes shapes and values rather than cancelling.
+% The plain solver (which handles three standard states directly) is the oracle for DC, and GI for DC+GI.
+% The big and notsobig a1 grids are smaller than in with2A, because the a2 block is 6 points rather than 4
+% (the plain solver's ReturnFn matrix grows with the square of it).
+% The with2A cross-tests are not repeated: they only use the plain solver.
+addpath('./CoreFHorzTests_subcodes/With3A_subcodes/')
+addpath('./CoreFHorzTests_subcodes/With3A_subcodes/Semiz_subcodes/')
+addpath('./CoreFHorz_ReturnFns/With3A_ReturnFns/')
+addpath('./CoreFHorz_ReturnFns/With3A_ReturnFns/Semiz_ReturnFns/')
+a2_grid_3A=[0;1;2];
+a3_grid_3A=[0;1];
+n_a_3A=[n_a,3,2];
+n_a_3A_big=[701,3,2];
+a1_grid_3A_big=5*linspace(0,1,n_a_3A_big(1))'.^3;
+a_grid_3A=[a_grid; a2_grid_3A; a3_grid_3A];
+a_grid_3A_big=[a1_grid_3A_big; a2_grid_3A; a3_grid_3A];
+Params.phi1=3; % a2 preference params (as with2A)
+Params.phi2=0.1;
+Params.phi3=0.5; % a3 preference param
+
+%% ===== doPart(14): with3A nosemiz (figs 33-40) =====
+if doPart(14)==1
+    fprintf('\n===== doPart(14): with3A nosemiz (figs 33-40) =====\n')
+    %% without d, without z, without e, without semiz
+    figure_c=33;
+    output=CoreFHorz_nod_noz_noe_nosemiz_with3A(n_d,n_a_3A,n_a_3A_big,n_z,N_j,d_grid,a_grid_3A,a_grid_3A_big,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% with d, without z, without e, without semiz
+    figure_c=34;
+    output=CoreFHorz_d_noz_noe_nosemiz_with3A(n_d,n_a_3A,n_a_3A_big,n_z,N_j,d_grid,a_grid_3A,a_grid_3A_big,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% without d, with z, without e, without semiz
+    figure_c=35;
+    output=CoreFHorz_nod_z_noe_nosemiz_with3A(n_d,n_a_3A,n_a_3A_big,n_z,N_j,d_grid,a_grid_3A,a_grid_3A_big,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% with d, with z, without e, without semiz
+    figure_c=36;
+    n_a_notsobig=[335,3,2]; % to test Grid Interpolation
+    a1_grid_notsobig=5*linspace(0,1,n_a_notsobig(1))'.^3; % to test Grid Interpolation (same grid, just more points)
+    a_grid_notsobig=[a1_grid_notsobig; a2_grid_3A; a3_grid_3A];
+    output=CoreFHorz_d_z_noe_nosemiz_with3A(n_d,n_a_3A,n_a_notsobig,n_z,N_j,d_grid,a_grid_3A,a_grid_notsobig,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% without d, without z, with e, without semiz
+    figure_c=37;
+    output=CoreFHorz_nod_noz_e_nosemiz_with3A(n_d,n_a_3A,n_a_3A_big,n_z,N_j,d_grid,a_grid_3A,a_grid_3A_big,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% with d, without z, with e, without semiz
+    figure_c=38;
+    n_a_notsobig=[335,3,2]; % to test Grid Interpolation
+    a1_grid_notsobig=5*linspace(0,1,n_a_notsobig(1))'.^3; % to test Grid Interpolation (same grid, just more points)
+    a_grid_notsobig=[a1_grid_notsobig; a2_grid_3A; a3_grid_3A];
+    output=CoreFHorz_d_noz_e_nosemiz_with3A(n_d,n_a_3A,n_a_notsobig,n_z,N_j,d_grid,a_grid_3A,a_grid_notsobig,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% without d, with z, with e, without semiz
+    figure_c=39;
+    output=CoreFHorz_nod_z_e_nosemiz_with3A(n_d,n_a_3A,n_a_3A_big,n_z,N_j,d_grid,a_grid_3A,a_grid_3A_big,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% with d, with z, with e, without semiz
+    figure_c=40;
+    n_a_notsobig=[201,3,2]; % to test Grid Interpolation
+    a1_grid_notsobig=5*linspace(0,1,n_a_notsobig(1))'.^3; % to test Grid Interpolation (same grid, just more points)
+    a_grid_notsobig=[a1_grid_notsobig; a2_grid_3A; a3_grid_3A];
+    output=CoreFHorz_d_z_e_nosemiz_with3A(n_d,n_a_3A,n_a_notsobig,n_z,N_j,d_grid,a_grid_3A,a_grid_notsobig,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+end % doPart(14): with3A nosemiz (figs 33-40)
+
+%% ===== doPart(15): with3A semiz (figs 41-48) =====
+if doPart(15)==1
+    fprintf('\n===== doPart(15): with3A semiz (figs 41-48) =====\n')
+    %% without d1, without z, without e, with semiz
+    figure_c=41;
+    output=CoreFHorz_nod1_noz_noe_semiz_with3A(n_d2_semiz,n_a_3A,n_a_3A_big,n_z,N_j,d2_grid_semiz,a_grid_3A,a_grid_3A_big,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% with d1, without z, without e, with semiz
+    figure_c=42;
+    output=CoreFHorz_d1_noz_noe_semiz_with3A(n_d_semiz,n_a_3A,n_a_3A_big,n_z,N_j,d_grid_semiz,a_grid_3A,a_grid_3A_big,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% without d1, with z, without e, with semiz
+    figure_c=43;
+    output=CoreFHorz_nod1_z_noe_semiz_with3A(n_d2_semiz,n_a_3A,n_a_3A_big,n_z,N_j,d2_grid_semiz,a_grid_3A,a_grid_3A_big,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% with d1, with z, without e, with semiz
+    figure_c=44;
+    n_a_notsobig=[335,3,2];
+    a1_grid_notsobig=5*linspace(0,1,n_a_notsobig(1))'.^3;
+    a_grid_notsobig=[a1_grid_notsobig; a2_grid_3A; a3_grid_3A];
+    output=CoreFHorz_d1_z_noe_semiz_with3A(n_d_semiz,n_a_3A,n_a_notsobig,n_z,N_j,d_grid_semiz,a_grid_3A,a_grid_notsobig,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% without d1, without z, with e, with semiz
+    figure_c=45;
+    output=CoreFHorz_nod1_noz_e_semiz_with3A(n_d2_semiz,n_a_3A,n_a_3A_big,n_z,N_j,d2_grid_semiz,a_grid_3A,a_grid_3A_big,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% with d1, without z, with e, with semiz
+    figure_c=46;
+    n_a_notsobig=[335,3,2];
+    a1_grid_notsobig=5*linspace(0,1,n_a_notsobig(1))'.^3;
+    a_grid_notsobig=[a1_grid_notsobig; a2_grid_3A; a3_grid_3A];
+    output=CoreFHorz_d1_noz_e_semiz_with3A(n_d_semiz,n_a_3A,n_a_notsobig,n_z,N_j,d_grid_semiz,a_grid_3A,a_grid_notsobig,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% without d1, with z, with e, with semiz
+    figure_c=47;
+    n_a_notsobig=[335,3,2];
+    a1_grid_notsobig=5*linspace(0,1,n_a_notsobig(1))'.^3;
+    a_grid_notsobig=[a1_grid_notsobig; a2_grid_3A; a3_grid_3A];
+    output=CoreFHorz_nod1_z_e_semiz_with3A(n_d2_semiz,n_a_3A,n_a_notsobig,n_z,N_j,d2_grid_semiz,a_grid_3A,a_grid_notsobig,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+
+    %% with d1, with z, with e, with semiz
+    figure_c=48;
+    n_a_notsobig=[167,3,2];
+    a1_grid_notsobig=5*linspace(0,1,n_a_notsobig(1))'.^3;
+    a_grid_notsobig=[a1_grid_notsobig; a2_grid_3A; a3_grid_3A];
+    output=CoreFHorz_d1_z_e_semiz_with3A(n_d_semiz,n_a_3A,n_a_notsobig,n_z,N_j,d_grid_semiz,a_grid_3A,a_grid_notsobig,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
+    exportgraphics(figure(figure_c),['./TestOutput/CoreFHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
+end % doPart(15): with3A semiz (figs 41-48)
+
+%% ===== doPart(16): with3A refusals =====
+if doPart(16)==1
+    fprintf('\n===== doPart(16): with3A refusals =====\n')
+    output=CoreFHorz_Refusals_with3A(n_a_3A,N_j,a_grid_3A,Params,DiscountFactorParamNames);
+end % doPart(16): with3A refusals
 
 %% Done! Damn that was a lot of tests. Glad that is over.
 %% One verdict for the whole run
