@@ -1,5 +1,5 @@
 % Runs any or all of the baseline test banks (the FHorz and InfHorz value fn, distribution and statistics banks, with every
-% sub-bank they have: QH, EZ, GP, Ambiguity, VFIAlgo, EntryExit), for the server. Submitted by ../RunBaselineBanks.sh, which
+% sub-bank they have: QH, EZ, GP, Ambiguity, RankDep, VFIAlgo, EntryExit), for the server. Submitted by ../RunBaselineBanks.sh, which
 % sits OUTSIDE vfitoolkitTests and runs this file from inside it. Layout on the server:
 %   <run folder>/RunBaselineBanks.sh
 %   <run folder>/VFIToolkit-matlab/      (copy the working tree, not a git checkout: uncommitted work is what is tested)
@@ -15,38 +15,41 @@
 % are kept in the root appdata, which clear all does not touch, and read back after each clear.
 
 % RBB_doBank: one entry per bank, in the order of the list below (1 runs it, 0 skips it)
-RBB_doBank=ones(1,30);
+RBB_doBank=ones(1,33);
 RBB_banks={...
     'CoreFHorzTests/CoreFHorzTests.m';                                                                    % 1
     'CoreFHorzTests/withQuasiHyperbolicDiscounting/CoreFHorzQHTests.m';                                   % 2
     'CoreFHorzTests/withEpsteinZinPreferences/CoreFHorzEZTests.m';                                        % 3
     'CoreFHorzTests/withGulPesendorferPrefs/CoreFHorzGulPesendorferTests.m';                              % 4
     'CoreFHorzTests/withAmbiguityAversion/CoreFHorzAmbiguityTests.m';                                     % 5
-    'CoreFHorzExpAssetTests/CoreFHorzExpAssetTests.m';                                                    % 6
-    'CoreFHorzExpAssetTests/withQuasiHyperbolicDiscounting/CoreFHorzQHExpAssetTests.m';                   % 7
-    'CoreFHorzExpAssetTests/withGulPesendorferPrefs/CoreFHorzGPExpAssetTests.m';                          % 8
-    'CoreFHorzExpAssetUTests/CoreFHorzExpAssetUTests.m';                                                  % 9
-    'CoreFHorzExpAssetUTests/withQuasiHyperbolicDiscounting/CoreFHorzQHExpAssetUTests.m';                 % 10
-    'CoreFHorzExpAsseteTests/CoreFHorzExpAsseteTests.m';                                                  % 11
-    'CoreFHorzExpAsseteTests/withQuasiHyperbolicDiscounting/CoreFHorzQHExpAsseteTests.m';                 % 12
-    'CoreFHorzExpAssetzTests/CoreFHorzExpAssetzTests.m';                                                  % 13
-    'CoreFHorzExpAssetzTests/withQuasiHyperbolicDiscounting/CoreFHorzQHExpAssetzTests.m';                 % 14
-    'CoreFHorzExpAssetzeTests/CoreFHorzExpAssetzeTests.m';                                                % 15
-    'CoreFHorzExpAssetzeTests/withQuasiHyperbolicDiscounting/CoreFHorzQHExpAssetzeTests.m';               % 16
-    'CoreFHorzExpAssetsemizTests/CoreFHorzExpAssetsemizTests.m';                                          % 17
-    'CoreFHorzExpAssetsemizTests/withQuasiHyperbolicDiscounting/CoreFHorzQHExpAssetsemizTests.m';         % 18
-    'CoreFHorzRiskyAssetTests/CoreFHorzRiskyAssetTests.m';                                                % 19
-    'CoreFHorzRiskyAssetTests/withEpsteinZinPreferences/CoreFHorzRiskyAssetEZTests.m';                    % 20
-    'CoreFHorzRiskyAssetTests/withAmbiguityAversion/CoreFHorzRiskyAssetAmbiguityTests.m';                 % 21
-    'CoreFHorzResidAssetTests/CoreFHorzResidAssetTests.m';                                                % 22
-    'CoreFHorzPTypeTests/CoreFHorzPTypeTests.m';                                                          % 23
-    'CoreInfHorzTests/CoreInfHorzTests.m';                                                                % 24
-    'CoreInfHorzTests/with_CoreInfHorzVFIAlgoTests/CoreInfHorzVFIAlgoTests.m';                            % 25
-    'CoreInfHorzTests/withQuasiHyperbolicDiscounting/CoreInfHorzQHTests.m';                               % 26
-    'CoreInfHorzTests/withEpsteinZinPreferences/CoreInfHorzEZTests.m';                                    % 27
-    'CoreInfHorzTests/withEntryExit/CoreInfHorzEntryExitTests.m';                                         % 28
-    'CoreInfHorzPTypeTests/CoreInfHorzPTypeTests.m';                                                      % 29
-    'CoreInfHorzInheritAssetTests/CoreInfHorzInheritAssetTests.m'};                                       % 30
+    'CoreFHorzTests/withRankDependent/CoreFHorzRankDepTests.m';                                           % 6
+    'CoreFHorzExpAssetTests/CoreFHorzExpAssetTests.m';                                                    % 7
+    'CoreFHorzExpAssetTests/withQuasiHyperbolicDiscounting/CoreFHorzQHExpAssetTests.m';                   % 8
+    'CoreFHorzExpAssetTests/withGulPesendorferPrefs/CoreFHorzGPExpAssetTests.m';                          % 9
+    'CoreFHorzExpAssetUTests/CoreFHorzExpAssetUTests.m';                                                  % 10
+    'CoreFHorzExpAssetUTests/withQuasiHyperbolicDiscounting/CoreFHorzQHExpAssetUTests.m';                 % 11
+    'CoreFHorzExpAsseteTests/CoreFHorzExpAsseteTests.m';                                                  % 12
+    'CoreFHorzExpAsseteTests/withQuasiHyperbolicDiscounting/CoreFHorzQHExpAsseteTests.m';                 % 13
+    'CoreFHorzExpAssetzTests/CoreFHorzExpAssetzTests.m';                                                  % 14
+    'CoreFHorzExpAssetzTests/withQuasiHyperbolicDiscounting/CoreFHorzQHExpAssetzTests.m';                 % 15
+    'CoreFHorzExpAssetzeTests/CoreFHorzExpAssetzeTests.m';                                                % 16
+    'CoreFHorzExpAssetzeTests/withQuasiHyperbolicDiscounting/CoreFHorzQHExpAssetzeTests.m';               % 17
+    'CoreFHorzExpAssetsemizTests/CoreFHorzExpAssetsemizTests.m';                                          % 18
+    'CoreFHorzExpAssetsemizTests/withQuasiHyperbolicDiscounting/CoreFHorzQHExpAssetsemizTests.m';         % 19
+    'CoreFHorzRiskyAssetTests/CoreFHorzRiskyAssetTests.m';                                                % 20
+    'CoreFHorzRiskyAssetTests/withEpsteinZinPreferences/CoreFHorzRiskyAssetEZTests.m';                    % 21
+    'CoreFHorzRiskyAssetTests/withAmbiguityAversion/CoreFHorzRiskyAssetAmbiguityTests.m';                 % 22
+    'CoreFHorzResidAssetTests/CoreFHorzResidAssetTests.m';                                                % 23
+    'CoreFHorzResidAssetTests/withRankDependent/CoreFHorzResidAssetRankDepTests.m';                       % 24
+    'CoreFHorzPTypeTests/CoreFHorzPTypeTests.m';                                                          % 25
+    'CoreFHorzPTypeTests/withPType2L/CoreFHorzPType2LTests.m';                                            % 26
+    'CoreInfHorzTests/CoreInfHorzTests.m';                                                                % 27
+    'CoreInfHorzTests/with_CoreInfHorzVFIAlgoTests/CoreInfHorzVFIAlgoTests.m';                            % 28
+    'CoreInfHorzTests/withQuasiHyperbolicDiscounting/CoreInfHorzQHTests.m';                               % 29
+    'CoreInfHorzTests/withEpsteinZinPreferences/CoreInfHorzEZTests.m';                                    % 30
+    'CoreInfHorzTests/withEntryExit/CoreInfHorzEntryExitTests.m';                                         % 31
+    'CoreInfHorzInheritAssetTests/CoreInfHorzInheritAssetTests.m';                                        % 32
+    'CoreInfHorzPTypeTests/CoreInfHorzPTypeTests.m'};                                                     % 33
 
 if numel(RBB_doBank)~=numel(RBB_banks)
     error('RunBaselineBanks: RBB_doBank has %i entries but there are %i banks',numel(RBB_doBank),numel(RBB_banks))
