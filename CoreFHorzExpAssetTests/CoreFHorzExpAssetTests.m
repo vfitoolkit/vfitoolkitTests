@@ -41,6 +41,8 @@
 % doPart(21): multi-period statistics with a fake experience asset, all four commands vs the standard-asset model (+ PType)
 % doPart(22): multi-period statistics with a genuine experience asset vs a brute-force transition matrix
 %             (d1 a1 z e; the same with grid interpolation; semiz; noa1 with2A2)
+% doPart(23): 2a1 divide-and-conquer level1n when the second standard state has more points than
+%             floor(sqrt(n_a(1))): DC2A vs plain and DC2A_GI2A vs GI2A, default/scalar/vector level1n
 %
 % All 22 parts run to the end in one MATLAB session. The full run of 2026-11-12 (after the EVmatmul
 % conversion of ValueFnIter/FHorz/ExperienceAsset/**): 2580 checks (2536 identities + 44 close-to-zero),
@@ -58,7 +60,7 @@
 %
 % NOTE: figs 40, 44, 46 and 48 remain commented out INSIDE parts 12 and 14 - they out-of-memory on
 % this machine. doPart is for whole tiers; an individual call that cannot run stays commented.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 % The 2A2 tiers (parts 15-19) have been checked mechanically for this: every identifier they read
 % resolves to the setup file, to code outside all the if-blocks, or to their own block -- so they
 % can be run on their own, in any subset. Checked for 17-19 vs 1-16, for 18/19 vs 17, and for 19
@@ -786,6 +788,21 @@ if doPart(22)==1
     fprintf('\n===== doPart(22): multi-period statistics, genuine experience asset vs brute force =====\n')
     output=CoreFHorzExpAsset_MultiPeriodStats_BruteForce(n_d1,n_d2,n_d3,d1_grid,d2_grid,d3_grid,n_a,a1_grid,a2_grid,n_a2_1,n_a2_2,a2_1_grid,a2_2_grid,n_z,z_grid,pi_z,N_j,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline);
 end % doPart(22): multi-period statistics, genuine experience asset vs brute force
+
+%% ===== doPart(23): 2a1 level1n with a second standard state longer than floor(sqrt(n_a(1))) =====
+if doPart(23)==1
+    fprintf('\n===== doPart(23): 2a1 level1n with a second standard state longer than floor(sqrt(n_a(1))) =====\n')
+    % n_a1_2=4 in the rest of the with2A1 tier is <=floor(sqrt(101)), which hid the level1n broadcast bug.
+    % Here n_a=[37,9,13]: default level1n=floor(sqrt(37))=6 < 9. Kept small so the plain solves fit.
+    addpath('./CoreFHorzExpAssetTests_subcodes/With2A1_subcodes/')
+    addpath('./CoreFHorzExpAsset_ReturnFns/With2A1_ReturnFns/')
+    addpath('./CoreFHorzExpAsset_ReturnFns/With2A1_ReturnFns/Semiz_ReturnFns/')
+    n_a_level1n=[37,9,n_a_justexpasset];
+    a_grid_level1n=[5*linspace(0,1,n_a_level1n(1))'.^3; 2*linspace(0,1,n_a_level1n(2))'.^2; a2_grid];
+    output=CoreFHorzExpAsset_Level1n_with2A1(1,n_d_withoutd1,n_a_level1n,n_z,N_j,d_grid_withoutd1,a_grid_level1n,z_grid,pi_z,Params,DiscountFactorParamNames,vfoptionsbaseline);
+    output=CoreFHorzExpAsset_Level1n_with2A1(2,n_d_withd1,n_a_level1n,n_z,N_j,d_grid_withd1,a_grid_level1n,z_grid,pi_z,Params,DiscountFactorParamNames,vfoptionsbaseline);
+    output=CoreFHorzExpAsset_Level1n_with2A1(3,n_d_withoutd1semiz,n_a_level1n,n_z,N_j,d_grid_withoutd1semiz,a_grid_level1n,z_grid,pi_z,Params,DiscountFactorParamNames,vfoptionsbaseline);
+end % doPart(23): 2a1 level1n with a second standard state longer than floor(sqrt(n_a(1)))
 
 
 %% One verdict for the whole run

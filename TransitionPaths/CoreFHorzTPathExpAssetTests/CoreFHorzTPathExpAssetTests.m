@@ -19,6 +19,7 @@
 % doPart(2): z and e grids that vary over the path (no figures)
 % doPart(3): localsearch, the local-search value fn step, both layouts, z/noz/e/noz_e, with/without d1, GI, DC seeds (no figures, no general eqm)
 % doPart(4): localsearch inside a general eqm transition path: shooting, Anderson, fastOLG=2 (no figures)
+% doPart(5): refusal set, experience asset with two standard endogenous states and DC and/or GI (TransitionPath_Case1_FHorz and ValueFnOnTransPath_Case1_FHorz; no solving)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -27,7 +28,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1];
+doPart=[1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -140,6 +141,12 @@ if doPart(4)==1
     % localsearch=1 (ignored) and =2 (forced). See the header of the subcode.
     output=CoreFHorzTPathExpAsset_localsearch_shooting(T,n_d_withd1,n_d_withoutd1,n_a,n_z,n_e,N_j,d_grid_withd1,d_grid_withoutd1,a_grid,z_grid,pi_z,e_grid,pi_e,Params,DiscountFactorParamNames,AgeWeightParamNames,transpathoptionsbaseline,vfoptionsbaseline);
 end % doPart(4): localsearch inside a general eqm transition path
+
+%% ===== doPart(5): refusal set, experience asset with two standard endogenous states and DC and/or GI =====
+if doPart(5)==1
+    fprintf('\n===== doPart(5): refusal set, experience asset with two standard endogenous states and DC and/or GI =====\n')
+    output=CoreFHorzTPathExpAsset_Refusal_with2A1(T,PricePath,ParamPath,n_d_withoutd1,n_a,n_z,N_j,d_grid_withoutd1,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline);
+end % doPart(5): refusal set, experience asset with two standard endogenous states and DC and/or GI
 
 %% One verdict for the whole run
 % The bank prints a lot of checks; this reads the diary back and says plainly whether the run

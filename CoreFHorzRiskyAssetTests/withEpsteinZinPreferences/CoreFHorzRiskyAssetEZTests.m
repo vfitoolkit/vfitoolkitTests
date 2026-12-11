@@ -53,6 +53,7 @@
 % doPart(2): figs 9-16
 % doPart(3): figs 17-24
 % doPart(4): figs 25-32
+% doPart(5): refusal set, two standard endogenous states with divide-and-conquer and/or grid interpolation (not implemented for EZ riskyasset)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -61,7 +62,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1];
+doPart=[1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('../TestOutput','dir')
@@ -361,6 +362,14 @@ if doPart(4)==1
     exportgraphics(figure(100+figure_c),['../TestOutput/CoreFHorzRiskyAssetEZTests_Fig',num2str(figure_c),'_PositiveUtils.png'],'Resolution',150)
     exportgraphics(figure(200+figure_c),['../TestOutput/CoreFHorzRiskyAssetEZTests_Fig',num2str(figure_c),'_NegativeUtils.png'],'Resolution',150)
 end % doPart(4): figs 25-32
+
+%% ===== doPart(5): refusal set, two standard endogenous states with DC and/or GI =====
+if doPart(5)==1
+    fprintf('\n===== doPart(5): refusal set, two standard endogenous states with DC and/or GI =====\n')
+    addpath('./withEpsteinZinPreferences_subcodes/WithA1_subcodes/')
+    addpath('./EZRisky_ReturnFns/WithA1_ReturnFns/')
+    output=EZRiskyAsset_Refusal_with2A1(n_d_withoutd1,n_a_withA1,n_z,N_j,d_grid_withoutd1,a_grid_withA1,z_grid,pi_z,Params,DiscountFactorParamNames,vfoptionsbaseline);
+end % doPart(5): refusal set, two standard endogenous states with DC and/or GI
 
 
 %% =====================================================================

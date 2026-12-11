@@ -29,6 +29,7 @@
 % doPart(7): multi-period statistics, riskyasset option checks (AutoCorrTransProbs, and the M>1 windows of
 %             CrossSectionCovarCorr, AgeConditionalStats_CrossSectionCovarCorr and LifeCycleProfiles: runs, with experienceasset, no u, semiz without refine_d) + PType
 % doPart(8): multi-period statistics, riskyasset vs a brute-force transition matrix
+% doPart(9): with2A1 divide-and-conquer with a user vector level1n=[5,n_a(2)]: DC2A vs plain, DC2A_GI2A vs GI2A
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -37,7 +38,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -476,6 +477,14 @@ if doPart(8)==1
     fprintf('\n===== doPart(8): multi-period statistics, riskyasset vs brute force =====\n')
     output=CoreFHorzRiskyAsset_MultiPeriodStats_BruteForce(n_d1,n_d2,n_d3,n_d4,d1_grid,d2_grid,d3_grid,d4_grid,n_a,a_grid,n_a1,n_a2,a1_grid,a2_grid,n_z,z_grid,pi_z,N_j,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline);
 end % doPart(8): multi-period statistics, riskyasset vs brute force
+
+%% ===== doPart(9): with2A1 divide-and-conquer with a user vector level1n =====
+if doPart(9)==1
+    fprintf('\n===== doPart(9): with2A1 divide-and-conquer with a user vector level1n =====\n')
+    addpath('./CoreFHorzRiskyAssetTests_subcodes/With2A1_subcodes/')
+    addpath('./CoreFHorzRiskyAsset_ReturnFns/With2A1_ReturnFns/')
+    output=CoreFHorzRiskyAsset_Level1nVector_with2A1(n_d_withoutd1,n_a_withA1,n_z,N_j,d_grid_withoutd1,a_grid_withA1,z_grid,pi_z,Params,DiscountFactorParamNames,vfoptionsbaseline);
+end % doPart(9): with2A1 divide-and-conquer with a user vector level1n
 
 
 %% One verdict for the whole run

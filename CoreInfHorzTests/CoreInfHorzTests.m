@@ -27,6 +27,7 @@
 % doPart(9): semiz, one endogenous state (figs 9-12)
 % doPart(10): semiz cross-tests (trivial z with semiz; semiz that is really a markov == z; and the same with e)
 % doPart(11): semiz with e, one endogenous state (figs 13-16)
+% doPart(12): refusal set, experience asset with two standard endogenous states and divide-and-conquer and/or grid interpolation
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -35,7 +36,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -264,6 +265,12 @@ if doPart(11)==1
     output=CoreInfHorz_d1_z_e_semiz(n_d_semiz,n_a,n_a_big,n_z,d_grid_semiz,a_grid,a_grid_big,z_grid,pi_z,Params,DiscountFactorParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
     exportgraphics(figure(figure_c),['./TestOutput/CoreInfHorzTests_Fig',num2str(figure_c),'.png'],'Resolution',150)
 end % doPart(11): semiz with e (figs 13-16)
+
+%% ===== doPart(12): refusal set, experience asset with two standard endogenous states and DC and/or GI =====
+if doPart(12)==1
+    fprintf('\n===== doPart(12): refusal set, experience asset with two standard endogenous states and DC and/or GI =====\n')
+    output=CoreInfHorz_ExpAsset_Refusal_with2A1(n_z,z_grid,pi_z,Params,DiscountFactorParamNames);
+end % doPart(12): refusal set, experience asset with two standard endogenous states and DC and/or GI
 
 %% Done!
 

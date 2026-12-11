@@ -28,6 +28,7 @@
 % doPart(12): _tplus1 of a ParamPath parameter in FnsToEvaluate, GeneralEqmEqns and intermediateEqns (no figures)
 % doPart(13): _tplus1 of an aggregate in GeneralEqmEqns and intermediateEqns (no figures)
 % doPart(14): transpathoptions.finaleqm, the final stationary general eqm solved jointly with the path (no figures)
+% doPart(15): refusal set, experience asset with two standard endogenous states and divide-and-conquer (no solving)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -36,7 +37,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -308,6 +309,12 @@ if doPart(14)==1
     % and the refusals. See the header of the subcode.
     output=CoreInfHorzTPath_FinalEqm(T,PricePath,ParamPath,n_a_GE,n_z,n_e,a_grid_GE,z_grid,pi_z,e_grid,pi_e,Params,DiscountFactorParamNames,transpathoptionsbaseline);
 end % doPart(14): transpathoptions.finaleqm
+
+%% ===== doPart(15): refusal set, experience asset with two standard endogenous states and divide-and-conquer =====
+if doPart(15)==1
+    fprintf('\n===== doPart(15): refusal set, experience asset with two standard endogenous states and divide-and-conquer =====\n')
+    output=CoreInfHorzTPath_ExpAsset_Refusal_with2A1(T,PricePath,ParamPath,n_z,z_grid,pi_z,Params,DiscountFactorParamNames);
+end % doPart(15): refusal set, experience asset with two standard endogenous states and divide-and-conquer
 
 %% One verdict for the whole run
 % The bank prints a lot of checks; this reads the diary back and says plainly whether the run

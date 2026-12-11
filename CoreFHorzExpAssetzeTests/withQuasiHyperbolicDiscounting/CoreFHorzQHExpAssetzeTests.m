@@ -22,6 +22,7 @@
 % be finished off by running just the parts that never got to run.
 % doPart(1): figs 1-8
 % doPart(2): figs 9-12
+% doPart(3): with2A1 divide-and-conquer with a user vector level1n=[5,n_a(2)]: DC2A vs plain, DC2A_GI2A vs GI2A
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -30,7 +31,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1];
+doPart=[1,1,1];
 
 %% Diary of the command window output (written to the parent bank's TestOutput folder)
 if ~exist('../TestOutput','dir')
@@ -156,6 +157,12 @@ if doPart(2)==1
     figure_c=12;
     output=CoreFHorzQHExpAssetze_d1_z_e_semiz_with2A1(n_d_withd1semiz,n_a_2A1,n_a_2A1_notsobig,n_z,N_j,d_grid_withd1semiz,a_grid_2A1,a_grid_2A1_notsobig,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,figure_c);
 end % doPart(2): figs 9-12
+
+%% ===== doPart(3): with2A1 divide-and-conquer with a user vector level1n =====
+if doPart(3)==1
+    fprintf('\n===== doPart(3): with2A1 divide-and-conquer with a user vector level1n =====\n')
+    output=CoreFHorzQHExpAssetze_Level1nVector_with2A1(n_d_withoutd1,n_a_2A1,n_z,N_j,d_grid_withoutd1,a_grid_2A1,z_grid,pi_z,Params,DiscountFactorParamNames,vfoptionsbaseline);
+end % doPart(3): with2A1 divide-and-conquer with a user vector level1n
 
 %% One verdict for the whole run
 % The bank prints a lot of checks; this reads the diary back and says plainly whether the run
