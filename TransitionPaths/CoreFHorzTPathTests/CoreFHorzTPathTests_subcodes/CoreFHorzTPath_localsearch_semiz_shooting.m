@@ -280,6 +280,20 @@ for cc=1:size(config,1)
         %% (5) the discriminator
         nfull=numel(strfind(out2,'a full sweep, solved age by age'));
         fprintf('%s: (5) full sweeps solved age by age (one line each, under verbose), should NOT be zero: %i \n',lab,nfull)
+        %% (5b) lowmemory=1, at fastOLG=2 and at fastOLG=1: the same solves exactly (honoured on the full sweeps, ignored
+        % on the restricted ones). Refused at fastOLG=2 until 2026-12-09. The discriminators are doPart(17) (11).
+        vfoptionsLM=vfoptionsL;
+        vfoptionsLM.lowmemory=1;
+        transpathoptions2lm=transpathoptionsS;
+        transpathoptions2lm.fastOLG=2;
+        [PricePath2lm,GEcondnPath2lm]=TransitionPath_Case1_FHorz(PricePathBumped, ParamPathGE, T, V_finalGE, AgentDist_initialGE, jequaloneDist, n_d_cc, n_a_cc, n_z_cc, N_j, d_grid_cc,a_grid_cc,z_grid_cc, pi_z_cc, ReturnFn, FnsToEvaluateGE, GeneralEqmEqnsGE, ParamsGE, DiscountFactorParamNames, AgeWeightParamNames, transpathoptions2lm, simoptions, vfoptionsLM);
+        fprintf('%s: (5b) lowmemory=1 against lowmemory=0, fastOLG=2, price path, this should be zero: %.3e \n',lab,max(abs(PricePath2lm.r-PricePath2.r))+max(abs(PricePath2lm.w-PricePath2.w)))
+        fprintf('%s: (5b) lowmemory=1 against lowmemory=0, fastOLG=2, general eqm conditions, this should be zero: %.3e \n',lab,max(abs(GEcondnPath2lm.CapitalMarket-GEcondnPath2.CapitalMarket))+max(abs(GEcondnPath2lm.LabourMarket-GEcondnPath2.LabourMarket)))
+        transpathoptions1lm=transpathoptionsS;
+        transpathoptions1lm.fastOLG=1;
+        [PricePath1lm,GEcondnPath1lm]=TransitionPath_Case1_FHorz(PricePathBumped, ParamPathGE, T, V_finalGE, AgentDist_initialGE, jequaloneDist, n_d_cc, n_a_cc, n_z_cc, N_j, d_grid_cc,a_grid_cc,z_grid_cc, pi_z_cc, ReturnFn, FnsToEvaluateGE, GeneralEqmEqnsGE, ParamsGE, DiscountFactorParamNames, AgeWeightParamNames, transpathoptions1lm, simoptions, vfoptionsLM);
+        fprintf('%s: (5b) lowmemory=1 against lowmemory=0, fastOLG=1, price path, this should be zero: %.3e \n',lab,max(abs(PricePath1lm.r-PricePath1.r))+max(abs(PricePath1lm.w-PricePath1.w)))
+        fprintf('%s: (5b) lowmemory=1 against lowmemory=0, fastOLG=1, general eqm conditions, this should be zero: %.3e \n',lab,max(abs(GEcondnPath1lm.CapitalMarket-GEcondnPath1.CapitalMarket))+max(abs(GEcondnPath1lm.LabourMarket-GEcondnPath1.LabourMarket)))
     end
 end
 

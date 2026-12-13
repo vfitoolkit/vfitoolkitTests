@@ -25,6 +25,7 @@ function output=CoreFHorzTPath_localsearch_2A(T,n_d,n_a,n_z,n_e,N_j,d_grid,a_gri
 % (9) is the divide-and-conquer SEED route (DC2A, level1n=[floor(sqrt(n_a1)),n_a2]: only a1 is divided):
 % a DC seed sweep must give the unrestricted V and a reference that makes (5) hold again.
 % (10) is slowOLG against fastOLG: the same sweeps on the two layouts give the same V, Policy and reference.
+% (11) is lowmemory on the seed sweeps (the non-DC and the DC2A route), against lowmemory=0, exactly.
 % References are compared FLATTENED (N_dref-by-the rest), except in (10), where they are permuted to one order.
 % With GI2A, Policy is compared on its DECODED fine a1prime point (1+ngridinterp)*(lower-1)+L2 (with d and
 % a2prime), never on the raw channels: the top of a coarse cell can be written as (k,n2short+2) or (k+1,1).
@@ -309,6 +310,32 @@ for ll=1:2
                 RsP=reshape(permute(reshape(RefwS{ss,cc},[N_dref,N_a,Nz1,Ne1,N_j]),[1,2,5,3,4]),[],1);
                 fprintf('%s: (10) restricted around the stay-put-in-a1 reference, new reference against slowOLG, this should be zero: %.3e \n',lab,gather(max(abs(RsP-Refw(:)))))
                 VstdS{ss,cc}=[]; PstdS{ss,cc}=[]; RefS{ss,cc}=[]; VwS{ss,cc}=[]; PwS{ss,cc}=[]; RefwS{ss,cc}=[];
+            end
+
+            %% (11) lowmemory on the seed sweeps, both layouts, with and without divide-and-conquer
+            % A seed sweep is a full sweep, so lowmemory is honoured there (added 2026-12-09: before, the LSseed2A raws
+            % refused lowmemory>0 and TransitionPath_Case1_FHorz refused local search with two endogenous states and
+            % lowmemory>0). Each lowmemory branch is the lowmemory=0 arithmetic slice by slice: V, Policy and the
+            % reference exactly. Every level the shocks allow (1 with z or e, 2 with both); without shocks, none.
+            if hasz && hase
+                lowmemlist=[1,2];
+            elseif hasz || hase
+                lowmemlist=1;
+            else
+                lowmemlist=[];
+            end
+            for lm=lowmemlist
+                vfoptionsM=vfoptionsS;
+                vfoptionsM.lowmemory=lm;
+                [Vlm,Plm,Reflm]=disp_fn(Vnext,[],vfoptionsM);
+                fprintf('%s: (11) seed sweep with lowmemory=%i against lowmemory=0, V, this should be zero: %.3e \n',lab,lm,gather(max(abs(Vlm(:)-Vseed(:)))))
+                fprintf('%s: (11) seed sweep with lowmemory=%i against lowmemory=0, Policy, this should be zero: %.3e \n',lab,lm,gather(max(abs(Plm(:)-Pseed(:)))))
+                fprintf('%s: (11) seed sweep with lowmemory=%i against lowmemory=0, reference, this should be zero: %.3e \n',lab,lm,gather(max(abs(Reflm(:)-Ref(:)))))
+                vfoptionsMD=vfoptionsD;
+                vfoptionsMD.lowmemory=lm;
+                [Vlmdc,~,Reflmdc]=disp_fn(Vnext,[],vfoptionsMD);
+                fprintf('%s: (11) DC2A seed sweep with lowmemory=%i against lowmemory=0, V, this should be zero: %.3e \n',lab,lm,gather(max(abs(Vlmdc(:)-Vdc(:)))))
+                fprintf('%s: (11) DC2A seed sweep with lowmemory=%i against lowmemory=0, reference, this should be zero: %.3e \n',lab,lm,gather(max(abs(Reflmdc(:)-Refdc(:)))))
             end
         end
     end

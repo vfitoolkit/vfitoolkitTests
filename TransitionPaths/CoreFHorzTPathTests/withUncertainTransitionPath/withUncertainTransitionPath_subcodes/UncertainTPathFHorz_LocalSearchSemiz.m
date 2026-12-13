@@ -17,7 +17,7 @@ function output=UncertainTPathFHorz_LocalSearchSemiz(T,PricePath,ParamPath,n_d_s
 %       builds a reference of N_d1*N_d2 rows; a restricted sweep at the same prices centred on it is the unrestricted
 %       answer exactly, moves no reference, and hits no window edge. The DISCRIMINATOR for fastOLG=2: the slowOLG seed of
 %       fastOLG=0, not converted to the fastOLG layout, moves it
-%   (f) the refusal that remains with a semi-exogenous state and local search, by its message
+%   (f) fastOLG=2 with lowmemory=1 (refused until 2026-12-09): the same solve as (c), exactly
 % Shooting stops at a tolerance, so two solves of the same model are held to 10 times toleranceGEprices.
 
 n_semiz=vfoptionsbaseline.n_semiz;
@@ -216,11 +216,13 @@ vfoR=vfoptions; vfoR.localsearch=2; vfoR.nlocalsearch=3; vfoR.aprimeReferencePat
 fprintf('Uncertain FHorz LS semiz (e): for scale, under fastOLG=2 the slowOLG seed, not put in the fastOLG layout, moves the reference by, should NOT be zero: %i \n',max(abs(double(gather(refEbad(:)))-double(gather(seedrefs{1}(:))))))
 fprintf('Uncertain FHorz LS semiz (e): and the fastOLG=2 seed is the fastOLG=1 seed, the slowOLG one put in the fastOLG layout, should be one: %i \n',isequal(gather(seedrefs{3}),gather(seedrefs{2})))
 
-%% (f) The refusal that remains with a semi-exogenous state and local search
+%% (f) fastOLG=2 with lowmemory=1: honoured on the full (slowOLG) sweeps, ignored on the restricted ones
+% Refused until 2026-12-09 (the slowOLG semiz seed raws had no lowmemory branch). Each lowmemory=1 branch is the
+% lowmemory=0 arithmetic slice by slice, so the solve is (c) exactly.
 vfoE=vfoptionsLS; vfoE.lowmemory=1;
-errF=0;
-try; UncertainTransitionPath_FHorz(PricePathShaper, ParamPathC, T, T1, T2, pi_SC, 1, AgentDist_initial, jequaloneDist, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, pi_z, ReturnFn, FnsToEvaluate, GeneralEqmEqns, GeneralEqmEqns, ParamsGE, DiscountFactorParamNames, AgeWeightParamNames, transpathoptions2, simoptions, vfoE, heteroagentoptions); catch ME; errF=contains(ME.message,'with a semi-exogenous state and transpathoptions.fastOLG=2 does not support vfoptions.lowmemory>0'); end
-fprintf('Uncertain FHorz LS semiz (f): UncertainTransitionPath_FHorz refuses fastOLG=2 with lowmemory>0, by name, should be one: %i \n',errF)
+[PricePathTreeF,SummaryF]=UncertainTransitionPath_FHorz(PricePathShaper, ParamPathC, T, T1, T2, pi_SC, 1, AgentDist_initial, jequaloneDist, n_d,n_a,n_z,N_j, d_grid,a_grid,z_grid, pi_z, ReturnFn, FnsToEvaluate, GeneralEqmEqns, GeneralEqmEqns, ParamsGE, DiscountFactorParamNames, AgeWeightParamNames, transpathoptions2, simoptions, vfoE, heteroagentoptions);
+fprintf('Uncertain FHorz LS semiz (f): fastOLG=2 with lowmemory=1 against (c), prices, this should be zero: %.3e \n',max([max(abs(PricePathTreeF.r-PricePathTreeC2.r)),max(abs(PricePathTreeF.w-PricePathTreeC2.w))]))
+fprintf('Uncertain FHorz LS semiz (f): fastOLG=2 with lowmemory=1 against (c), the same number of iterations, should be one: %i \n',SummaryF.iterations==SummaryC2.iterations)
 
 output=struct();
 

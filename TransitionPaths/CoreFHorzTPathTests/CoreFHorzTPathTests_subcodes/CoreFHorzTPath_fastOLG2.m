@@ -12,6 +12,9 @@ function output=CoreFHorzTPath_fastOLG2(T,n_d,n_a,n_z,n_e,N_j,d_grid,a_grid,z_gr
 %   (2) the DISCRIMINATOR for (1): the fastOLG=2 solve did solve its full sweeps age by age. Run with
 %       transpathoptions.verbose=1, each such sweep prints one line; the count must be at least one
 %       (iteration 1 is always a full sweep), or (1) compared fastOLG=1 with itself
+%   (5) lowmemory, every level the shocks allow, against lowmemory=0, at fastOLG=2 and at fastOLG=1: the same
+%       solve exactly (honoured on the full sweeps, ignored on the restricted ones). Its discriminators are
+%       the direct seed-sweep calls in doPart(9) (10) and (12), which run each lowmemory branch.
 % The table covers shooting and Anderson, the four shock cases (z, no z, z and e, e without z), with and
 % without d, GI and divide-and-conquer (honoured on the full sweeps).
 % Then, once:
@@ -169,6 +172,31 @@ for cc=1:size(config,1)
     %% (2) the discriminator
     nfull=numel(strfind(out2,'a full sweep, solved age by age'));
     fprintf('%s: (2) full sweeps solved age by age (one line each, under verbose), should NOT be zero: %i \n',lab,nfull)
+    %% (5) lowmemory: honoured on the full sweeps (slowOLG under fastOLG=2, fastOLG under fastOLG=1) and ignored on
+    % the restricted ones. Each lowmemory branch of a full-sweep raw is the lowmemory=0 arithmetic slice by slice, so
+    % the solve is the same exactly. Every level the model's shocks allow (1 with z or e, 2 with both); no shocks, none.
+    % Before 2026-12-09 the z-with-d-without-GI-or-DC row stopped the run at fastOLG=2 (LSseed_raw refused lowmemory>0).
+    if ss==3
+        lowmemlist=[1,2];
+    elseif ss==2
+        lowmemlist=[];
+    else
+        lowmemlist=1;
+    end
+    for lm=lowmemlist
+        vfoptionsLM=vfoptionsL;
+        vfoptionsLM.lowmemory=lm;
+        transpathoptions2lm=transpathoptionsS;
+        transpathoptions2lm.fastOLG=2;
+        [PricePath2lm,GEcondnPath2lm]=TransitionPath_Case1_FHorz(PricePathBumped, ParamPathGE, T, V_finalGE, AgentDist_initialGE, jequaloneDist, n_d_cc, n_a, n_z_cc, N_j, d_grid_cc,a_grid,z_grid_cc, pi_z_cc, ReturnFn, FnsToEvaluateGE, GeneralEqmEqnsGE, ParamsGE, DiscountFactorParamNames, AgeWeightParamNames, transpathoptions2lm, simoptions, vfoptionsLM);
+        fprintf('%s: (5) lowmemory=%i against lowmemory=0, fastOLG=2, price path, this should be zero: %.3e \n',lab,lm,max(abs(PricePath2lm.r-PricePath2.r))+max(abs(PricePath2lm.w-PricePath2.w)))
+        fprintf('%s: (5) lowmemory=%i against lowmemory=0, fastOLG=2, general eqm conditions, this should be zero: %.3e \n',lab,lm,max(abs(GEcondnPath2lm.CapitalMarket-GEcondnPath2.CapitalMarket))+max(abs(GEcondnPath2lm.LabourMarket-GEcondnPath2.LabourMarket)))
+        transpathoptions1lm=transpathoptionsS;
+        transpathoptions1lm.fastOLG=1;
+        [PricePath1lm,GEcondnPath1lm]=TransitionPath_Case1_FHorz(PricePathBumped, ParamPathGE, T, V_finalGE, AgentDist_initialGE, jequaloneDist, n_d_cc, n_a, n_z_cc, N_j, d_grid_cc,a_grid,z_grid_cc, pi_z_cc, ReturnFn, FnsToEvaluateGE, GeneralEqmEqnsGE, ParamsGE, DiscountFactorParamNames, AgeWeightParamNames, transpathoptions1lm, simoptions, vfoptionsLM);
+        fprintf('%s: (5) lowmemory=%i against lowmemory=0, fastOLG=1, price path, this should be zero: %.3e \n',lab,lm,max(abs(PricePath1lm.r-PricePath1.r))+max(abs(PricePath1lm.w-PricePath1.w)))
+        fprintf('%s: (5) lowmemory=%i against lowmemory=0, fastOLG=1, general eqm conditions, this should be zero: %.3e \n',lab,lm,max(abs(GEcondnPath1lm.CapitalMarket-GEcondnPath1.CapitalMarket))+max(abs(GEcondnPath1lm.LabourMarket-GEcondnPath1.LabourMarket)))
+    end
 end
 
 %% (3) ValueFnOnTransPath_Case1_FHorz with fastOLG=2

@@ -312,11 +312,12 @@ for ll=1:2
                 fprintf('%s: (11) n_d=1 against the no-d model with d as a parameter, seed reference, this should be zero: %.3e \n',lab,gather(max(abs(Ref(:)-Refn(:)))))
             end
 
-            %% (12) lowmemory on the slowOLG seed sweeps with d, without GI or DC (the LSseed raws' per-e and per-(z,e) loops)
-            % Reached only by a direct call: TransitionPath_Case1_FHorz refuses lowmemory>0 with slowOLG, and the seed sweep is
-            % only ever run by it. The loops are kept (as in the stationary raws) and must agree with the whole sweep.
-            if fastOLG==0 && hasd && ~useGI && hase
-                if hasz
+            %% (12) lowmemory on the slowOLG seed sweeps with d, without GI or DC (the LSseed raws' per-z, per-e and per-(z,e) loops)
+            % On a path these are the full sweeps of transpathoptions.fastOLG=2 (doPart(15) (5) runs them there). They must
+            % agree with the whole sweep. The per-z loop (z without e) was added 2026-12-09: before, LSseed_raw errored on
+            % lowmemory>0, so with z and without e this stopped the run.
+            if fastOLG==0 && hasd && ~useGI && (hase || hasz)
+                if hasz && hase
                     lowmemlist=[1,2];
                 else
                     lowmemlist=1;

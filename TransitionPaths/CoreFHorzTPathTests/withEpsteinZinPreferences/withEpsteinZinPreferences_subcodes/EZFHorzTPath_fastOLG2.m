@@ -15,6 +15,8 @@ function output=EZFHorzTPath_fastOLG2(T,n_d,n_a,n_z,n_e,N_j,d_grid,a_grid,z_grid
 %   (2) the DISCRIMINATOR for (1): the fastOLG=2 solve did solve its full sweeps age by age. Run with
 %       transpathoptions.verbose=1, each such sweep prints one line; the count must be at least one
 %       (iteration 1 is always a full sweep), or (1) compared fastOLG=1 with itself
+%   (4) lowmemory (every level the shocks allow) at fastOLG=2 and at fastOLG=1: the solve converges (not exact:
+%       the EZ raws take the expectation over z' in another form at lowmemory>0)
 % Then, once, on the first row's model and price path:
 %   (3) ValueFnOnTransPath_Case1_FHorz: its single pass is a full sweep, so fastOLG=2 must give exactly
 %       fastOLG=0; with local search forced (vfoptions.localsearch=2) exactly fastOLG=1
@@ -212,6 +214,35 @@ for cc=1:size(config,1)
     %% (2) the discriminator
     nfull=numel(strfind(out2,'a full sweep, solved age by age'));
     fprintf('%s: (2) full sweeps solved age by age (one line each, under verbose), should NOT be zero: %i \n',lab,nfull)
+
+    %% (4) lowmemory, every level the shocks allow, at fastOLG=2 and at fastOLG=1 (honoured on the full sweeps, ignored
+    % on the restricted ones). Before 2026-12-09 the z-with-d-without-GI-or-DC row stopped the run at fastOLG=2
+    % (EZ_LSseed_raw refused lowmemory>0). NOT checked to be exact: as in the EZ raws, at lowmemory>0 the expectation
+    % over z' is a broadcast product and sum rather than a matrix product, so V can move by a ULP and shooting can then
+    % stop elsewhere within its tolerance. Checked: the solve converges; the price difference is reported.
+    if ss==3
+        lowmemlist=[1,2];
+    elseif ss==2
+        lowmemlist=[];
+    else
+        lowmemlist=1;
+    end
+    for lm=lowmemlist
+        vfoptionsLM=vfoptionsL;
+        vfoptionsLM.lowmemory=lm;
+        transpathoptions2lm=transpathoptionsS;
+        transpathoptions2lm.fastOLG=2;
+        [PricePath2lm,GEcondnPath2lm]=TransitionPath_Case1_FHorz(PricePathBumped, ParamPathGE, T, V_finalGE, AgentDist_initialGE, jequaloneDist, n_d_cc, n_a, n_z_cc, N_j, d_grid_cc,a_grid,z_grid_cc, pi_z_cc, ReturnFn, FnsToEvaluateGE, GeneralEqmEqnsGE, ParamsGE, DiscountFactorParamNames, AgeWeightParamNames, transpathoptions2lm, simoptions, vfoptionsLM);
+        dist2lm=max(sqrt(GEcondnPath2lm.CapitalMarket.^2+GEcondnPath2lm.LabourMarket.^2));
+        fprintf('%s: (4) fastOLG=2 with lowmemory=%i, general eqm conditions within tolerance, should be one: %i \n',lab,lm,dist2lm<=transpathoptionsS.toleranceGEcondns)
+        fprintf('%s: (4) for information, fastOLG=2 with lowmemory=%i against lowmemory=0, largest price difference %.3e \n',lab,lm,max(abs(PricePath2lm.r-PricePath2.r))+max(abs(PricePath2lm.w-PricePath2.w)))
+        transpathoptions1lm=transpathoptionsS;
+        transpathoptions1lm.fastOLG=1;
+        [PricePath1lm,GEcondnPath1lm]=TransitionPath_Case1_FHorz(PricePathBumped, ParamPathGE, T, V_finalGE, AgentDist_initialGE, jequaloneDist, n_d_cc, n_a, n_z_cc, N_j, d_grid_cc,a_grid,z_grid_cc, pi_z_cc, ReturnFn, FnsToEvaluateGE, GeneralEqmEqnsGE, ParamsGE, DiscountFactorParamNames, AgeWeightParamNames, transpathoptions1lm, simoptions, vfoptionsLM);
+        dist1lm=max(sqrt(GEcondnPath1lm.CapitalMarket.^2+GEcondnPath1lm.LabourMarket.^2));
+        fprintf('%s: (4) fastOLG=1 with lowmemory=%i, general eqm conditions within tolerance, should be one: %i \n',lab,lm,dist1lm<=transpathoptionsS.toleranceGEcondns)
+        fprintf('%s: (4) for information, fastOLG=1 with lowmemory=%i against lowmemory=0, largest price difference %.3e \n',lab,lm,max(abs(PricePath1lm.r-PricePath1.r))+max(abs(PricePath1lm.w-PricePath1.w)))
+    end
 
     %% (3) once, on the first row: ValueFnOnTransPath_Case1_FHorz with fastOLG=2
     if cc==1

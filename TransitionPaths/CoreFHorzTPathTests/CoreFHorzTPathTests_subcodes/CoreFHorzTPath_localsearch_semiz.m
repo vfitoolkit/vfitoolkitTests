@@ -19,6 +19,7 @@ function output=CoreFHorzTPath_localsearch_semiz(T,n_d,n_a,n_z,n_e,N_j,d_grid,a_
 % from the SAME next-period V, must reproduce the unrestricted V EXACTLY. (6) is its DISCRIMINATOR: the same
 % restricted sweep centred on the dispatcher's stay-put default must give a DIFFERENT V.
 % (9) is the divide-and-conquer SEED route. (10) is slowOLG against fastOLG on the same problem.
+% (11) is lowmemory=1 on the full sweeps (seed, DC seed, DC standard) against lowmemory=0, exactly.
 % Policy comparisons that can differ by tie-breaking only are REPORTED, not checked; with GI they compare the
 % DECODED aprime (the fine-grid index (lower-1)*(ngridinterp+1)+L2), as one fine point has two encodings.
 % References are compared FLATTENED (N_dref-by-the rest).
@@ -319,6 +320,29 @@ for ll=1:2
                 fprintf('%s: (10) fastOLG against slowOLG, restricted around the stay-put reference, decoded aprime entries that differ (ties only): %i of %i \n',lab,gather(sum(PwDec(:)~=SO.PwDec(:))),numel(PwDec))
                 slowstore{ss,cc}=[];
             end
+
+            %% (11) lowmemory=1 on the full sweeps, both layouts: the seed sweep, the DC seed sweep and the DC standard sweep
+            % Added 2026-12-09. The slowOLG semiz seed raws refused lowmemory>0 (so TransitionPath_Case1_FHorz refused it with
+            % fastOLG=2), and the slowOLG semiz DC raws without e accepted lowmemory=1 and ignored it. Each lowmemory=1 branch
+            % is the lowmemory=0 arithmetic slice by slice: V, Policy and the reference exactly. semiz is always a shock here.
+            vfoptionsM=vfoptionsS;
+            vfoptionsM.lowmemory=1;
+            [Vlm,Plm,Reflm]=disp_fn(Vnext,[],vfoptionsM);
+            fprintf('%s: (11) seed sweep with lowmemory=1 against lowmemory=0, V, this should be zero: %.3e \n',lab,gather(max(abs(Vlm(:)-Vseed(:)))))
+            fprintf('%s: (11) seed sweep with lowmemory=1 against lowmemory=0, Policy, this should be zero: %.3e \n',lab,gather(max(abs(Plm(:)-Pseed(:)))))
+            fprintf('%s: (11) seed sweep with lowmemory=1 against lowmemory=0, reference, this should be zero: %.3e \n',lab,gather(max(abs(Reflm(:)-Ref(:)))))
+            vfoptionsMD=vfoptionsD;
+            vfoptionsMD.lowmemory=1;
+            [Vlmdc,~,Reflmdc]=disp_fn(Vnext,[],vfoptionsMD);
+            fprintf('%s: (11) DC seed sweep with lowmemory=1 against lowmemory=0, V, this should be zero: %.3e \n',lab,gather(max(abs(Vlmdc(:)-Vdc(:)))))
+            fprintf('%s: (11) DC seed sweep with lowmemory=1 against lowmemory=0, reference, this should be zero: %.3e \n',lab,gather(max(abs(Reflmdc(:)-Refdc(:)))))
+            vfoptionsSD=vfoptions;
+            vfoptionsSD.divideandconquer=1;
+            [Vsd0,Psd0]=disp_fn(Vnext,[],vfoptionsSD);
+            vfoptionsSD.lowmemory=1;
+            [Vsd1,Psd1]=disp_fn(Vnext,[],vfoptionsSD);
+            fprintf('%s: (11) DC standard sweep with lowmemory=1 against lowmemory=0, V, this should be zero: %.3e \n',lab,gather(max(abs(Vsd1(:)-Vsd0(:)))))
+            fprintf('%s: (11) DC standard sweep with lowmemory=1 against lowmemory=0, Policy, this should be zero: %.3e \n',lab,gather(max(abs(Psd1(:)-Psd0(:)))))
         end
     end
 end

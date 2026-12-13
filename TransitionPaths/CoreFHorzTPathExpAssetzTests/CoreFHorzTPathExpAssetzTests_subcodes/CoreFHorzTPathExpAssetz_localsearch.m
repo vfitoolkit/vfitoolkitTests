@@ -288,6 +288,30 @@ for ll=1:2
                 fprintf('%s: (10) fastOLG against slowOLG, restricted around the stay-put reference, decoded a1prime entries that differ (ties only): %i of %i \n',lab,gather(sum(PwDec(:)~=SO.PwDec(:))),numel(PwDec))
                 slowstore{ss,cc}=[];
             end
+
+            %% (11) lowmemory on the seed sweeps, both layouts, with and without divide-and-conquer
+            % A seed sweep is a full sweep, so lowmemory is honoured there (added 2026-12-09: before, the experienceassetz
+            % seed raws did not read lowmemory and TransitionPath_Case1_FHorz refused local search with an experience asset
+            % and lowmemory>0). Each lowmemory branch is the lowmemory=0 arithmetic slice by slice: V, Policy and the
+            % reference exactly. z is always there: lowmemory 1, and 2 with e.
+            if hase
+                lowmemlist=[1,2];
+            else
+                lowmemlist=1;
+            end
+            for lm=lowmemlist
+                vfoptionsM=vfoptionsS;
+                vfoptionsM.lowmemory=lm;
+                [Vlm,Plm,Reflm]=disp_fn(Vnext,[],vfoptionsM);
+                fprintf('%s: (11) seed sweep with lowmemory=%i against lowmemory=0, V, this should be zero: %.3e \n',lab,lm,gather(max(abs(Vlm(:)-Vseed(:)))))
+                fprintf('%s: (11) seed sweep with lowmemory=%i against lowmemory=0, Policy, this should be zero: %.3e \n',lab,lm,gather(max(abs(Plm(:)-Pseed(:)))))
+                fprintf('%s: (11) seed sweep with lowmemory=%i against lowmemory=0, reference, this should be zero: %.3e \n',lab,lm,gather(max(abs(Reflm(:)-Ref(:)))))
+                vfoptionsMD=vfoptionsD;
+                vfoptionsMD.lowmemory=lm;
+                [Vlmdc,~,Reflmdc]=disp_fn(Vnext,[],vfoptionsMD);
+                fprintf('%s: (11) DC seed sweep with lowmemory=%i against lowmemory=0, V, this should be zero: %.3e \n',lab,lm,gather(max(abs(Vlmdc(:)-Vdc(:)))))
+                fprintf('%s: (11) DC seed sweep with lowmemory=%i against lowmemory=0, reference, this should be zero: %.3e \n',lab,lm,gather(max(abs(Reflmdc(:)-Refdc(:)))))
+            end
         end
     end
 end
