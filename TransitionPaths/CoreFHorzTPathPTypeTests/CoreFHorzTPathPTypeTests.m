@@ -92,6 +92,9 @@
 % doPart(18): _tplus1 of a ParamPath parameter (common and by ptype) in FnsToEvaluate and GeneralEqmEqns vs solo; AllStats and LifeCycleProfiles (no figures)
 % doPart(19): _tplus1 of an aggregate (by ptype and pooled) in GeneralEqmEqns and intermediateEqns, vs solo and vs the shifted path (no figures)
 % doPart(20): transpathoptions.finaleqm, the final stationary general eqm (by ptype, pooled) solved jointly with the path (no figures)
+% doPart(21): vfoptions.localsearch, against the solver without permanent types (shooting and Anderson, to convergence), and four
+%             types that differ, each with its own window, against solo solves; the refusals (no figures)
+% doPart(22): transpathoptions.fastOLG=2 against fastOLG=1, the full sweeps solved age by age, and lowmemory on them (no figures)
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
@@ -100,7 +103,7 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
 
 %% Diary of the command window output (figures are saved into the same folder as they are created)
 if ~exist('./TestOutput','dir')
@@ -126,9 +129,13 @@ addpath('../CoreFHorzTPathTests/CoreFHorzTPathTests_Setup/')
 % and the return functions of the experience asset banks (doPart(13))
 addpath('../CoreFHorzTPathExpAssetTests/CoreFHorzTPathExpAsset_ReturnFns/')
 addpath('../CoreFHorzTPathExpAssetzTests/CoreFHorzTPathExpAssetz_ReturnFns/')
+% and the two endogenous state return functions of CoreFHorzTPathTests (doPart(21))
+addpath('../CoreFHorzTPathTests/CoreFHorzTPath_ReturnFns/TwoEndo_ReturnFns/')
 
 % Setup: builds on CoreFHorzTPath_setup and adds PType-specific pieces
 CoreFHorzTPathPType_setup
+% and the two endogenous state grids and parameters of CoreFHorzTPathTests, under _2A names (touches no one-asset variable)
+CoreFHorzTPathTwoEndo_setup
 
 %% ===== doPart(1): N_i numeric vs Names_i cell =====
 if doPart(1)==1
@@ -317,6 +324,40 @@ if doPart(20)==1
     % link against an outer loop, and the refusals. See the header of the subcode.
     output=CoreFHorzTPathPType_FinalEqm(T,PricePath,ParamPath,n_a,n_z,N_j,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames);
 end % doPart(20): transpathoptions.finaleqm
+
+%% ===== doPart(21): vfoptions.localsearch with permanent types =====
+if doPart(21)==1
+    fprintf('\n===== doPart(21): vfoptions.localsearch with permanent types (no figures) =====\n')
+    % N_i=1 and identical types against the solver without permanent types, both with local search, solved to convergence
+    % by shooting and by Anderson, and the local search report (see the header of the subcode)
+    output=CoreFHorzTPathPType_LocalSearch(T,PricePath,ParamPath,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'nod_z_noe_nosemiz',1);
+    output=CoreFHorzTPathPType_LocalSearch(T,PricePath,ParamPath,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'d_z_e_nosemiz',1);
+    output=CoreFHorzTPathPType_LocalSearch(T,PricePath,ParamPath,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'nod_noz_e_nosemiz',1);
+    output=CoreFHorzTPathPType_LocalSearch(T,PricePath,ParamPath,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'d_noz_noe_nosemiz',1);
+    output=CoreFHorzTPathPType_LocalSearch(T,PricePath,ParamPath,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'d_z_noe_nosemiz',0);
+    output=CoreFHorzTPathPType_LocalSearch(T,PricePath,ParamPath,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'nod_z_e_nosemiz',0);
+    % semi-exogenous states (the reference conditional on (d1,d2)); models without d1 use n_d2_semiz and d2_grid_semiz
+    output=CoreFHorzTPathPType_LocalSearch(T,PricePath,ParamPath,n_d_semiz,n_a,n_z,N_j,d_grid_semiz,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'d1_z_noe_semiz',1);
+    output=CoreFHorzTPathPType_LocalSearch(T,PricePath,ParamPath,n_d2_semiz,n_a,n_z,N_j,d2_grid_semiz,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'nod1_noz_e_semiz',1);
+    output=CoreFHorzTPathPType_LocalSearch(T,PricePath,ParamPath,n_d2_semiz,n_a,n_z,N_j,d2_grid_semiz,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'nod1_z_noe_semiz',0);
+    % Four types that differ (divide-and-conquer, grid interpolation, two endogenous states), each with its own window,
+    % against solo solves; and the refusals, as a set (once)
+    output=CoreFHorzTPathPType_LocalSearchDecoupled(T,PricePath,ParamPath,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,n_a_2A,a_grid_2A,Params_2A,1,1);
+    output=CoreFHorzTPathPType_LocalSearchDecoupled(T,PricePath,ParamPath,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,n_a_2A,a_grid_2A,Params_2A,0,0);
+end % doPart(21): vfoptions.localsearch with permanent types
+
+%% ===== doPart(22): transpathoptions.fastOLG=2 with permanent types =====
+if doPart(22)==1
+    fprintf('\n===== doPart(22): transpathoptions.fastOLG=2 with permanent types (no figures) =====\n')
+    % Two different types (and windows): fastOLG=2 against fastOLG=1 by shooting and by Anderson, the count of full sweeps
+    % solved age by age, and lowmemory at fastOLG=2 against lowmemory=0 (see the header of the subcode)
+    output=CoreFHorzTPathPType_fastOLG2(T,PricePath,ParamPath,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'nod_z_noe_nosemiz');
+    output=CoreFHorzTPathPType_fastOLG2(T,PricePath,ParamPath,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'d_z_e_nosemiz');
+    output=CoreFHorzTPathPType_fastOLG2(T,PricePath,ParamPath,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'nod_noz_e_nosemiz');
+    output=CoreFHorzTPathPType_fastOLG2(T,PricePath,ParamPath,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'d_noz_noe_nosemiz');
+    output=CoreFHorzTPathPType_fastOLG2(T,PricePath,ParamPath,n_d_semiz,n_a,n_z,N_j,d_grid_semiz,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'d1_z_noe_semiz');
+    output=CoreFHorzTPathPType_fastOLG2(T,PricePath,ParamPath,n_d2_semiz,n_a,n_z,N_j,d2_grid_semiz,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,AgeWeightParamNames,vfoptionsbaseline,simoptionsbaseline,'nod1_noz_e_semiz');
+end % doPart(22): transpathoptions.fastOLG=2 with permanent types
 
 % All looks good!
 
