@@ -114,17 +114,27 @@ end
 
 %% 6. PROBE: endogenousexit=1 on the CPU (parallel=0)
 % Out of this bank's scope, but 3 of the 11 raws are here and this records their status.
+% All three outputs are asked for: the CPU hand-off in ValueFnIter_InfHorz used to return only
+% {V,Policy}, so asking for ExitPolicy on the CPU errored. It is then compared with the GPU.
 ok=0; msg='';
 try
     vf=vfoptionsbaseline; vf.parallel=0;
-    Vt=ValueFnIter_InfHorz(0,n_a,n_z,[],a_grid,z_grid,pi_z,ReturnFn,Params,DiscountFactorParamNames,[],vf); %#ok<NASGU>
+    [Vc,Policyc,ExitPolicyc]=ValueFnIter_InfHorz(0,n_a,n_z,[],a_grid,z_grid,pi_z,ReturnFn,Params,DiscountFactorParamNames,[],vf);
     ok=1;
 catch ME
     msg=ME.message;
 end
-fprintf('6. PROBE endogenousexit=1 with parallel=0 (CPU) ran: %d \n',ok)
+fprintf('6. endogenousexit=1 with parallel=0 (CPU) runs and returns ExitPolicy, this should be one: %d \n',ok)
 if ok~=1
     fprintf('   message: %s \n',msg)
+else
+    [Vg,Policyg,ExitPolicyg]=ValueFnIter_InfHorz(0,n_a,n_z,[],a_grid,z_grid,pi_z,ReturnFn,Params,DiscountFactorParamNames,[],vfoptionsbaseline);
+    Vc=gather(Vc); Vg=gather(Vg);
+    fprintf('6. CPU vs GPU, states where exactly one of the two V is finite, this should be zero: %i \n',sum(xor(isfinite(Vc(:)),isfinite(Vg(:)))))
+    bothfinite=isfinite(Vc(:)) & isfinite(Vg(:));
+    fprintf('6. CPU vs GPU, this should be zero: V %.3e \n',max(abs(Vc(bothfinite)-Vg(bothfinite))))
+    fprintf('6. CPU vs GPU, this should be zero: Policy %.3e \n',max(abs(double(gather(Policyc(:)))-double(gather(Policyg(:))))))
+    fprintf('6. CPU vs GPU, this should be zero: ExitPolicy %.3e \n',max(abs(double(gather(ExitPolicyc(:)))-double(gather(ExitPolicyg(:))))))
 end
 
 %% 7. endogenousexit=2 on the CPU (parallel=0) must error

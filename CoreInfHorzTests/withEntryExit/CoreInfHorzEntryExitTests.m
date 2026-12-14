@@ -16,7 +16,9 @@
 %   fig 2  EndogExit_Par2_raw
 %   fig 3  EndogExit_SemiEndog_nod_Par2_raw
 %   fig 4  EndogExit2_nod_Par2_raw and EndogExit2_Par2_raw
-%   fig 5  all of the above again, many times over, through the general eqm root-finder
+%   fig 5  EndogExit2_nod_Par2_raw again, many times over, through the general eqm root-finder
+%          (endogenousexit=2: under =1 nothing exits at the eqm prices, so the firm mass never
+%          settles; see the top of EEInfHorz_generaleqm.m)
 %
 % WHY THIS BANK EXISTS
 % Entry and exit had no automated coverage of any kind. It also contains ~32 sites of a defect
@@ -45,16 +47,10 @@
 % That is for building and for rerunning: while one tier is being worked on there is no reason to
 % rerun the ones that already pass, and a bank that dies partway (out-of-memory, most often) can
 % be finished off by running just the parts that never got to run.
-% doPart(1): endogenousexit figs 1-4   - OFF by default, see below
+% doPart(1): endogenousexit figs 1-4
 % doPart(2): general equilibrium, entry and exit (fig 5)
 % doPart(3): interface guards and out-of-scope probes
-%
-% doPart(1) IS OFF, and that is the pre-existing state of this bank rather than a new decision.
-% Figs 1-4 were all green on 2026-09-16 (0 NaN everywhere, every cross-test exact), so they were
-% skipped while fig 5's general equilibrium is being diagnosed. That was done here with a local
-% dofigs1to4 flag, written for the same reason doPart exists ("a flag rather than commented-out
-% lines, so restoring is one character and cannot be half-done"); the flag has been folded into
-% doPart so the file has only one mechanism. Set doPart(1) to 1 to restore them.
+% The whole bank runs in about a minute, so the standing setting is all three.
 %
 % Skipping a part does NOT renumber the figures. figure_c is a literal in every block, so a given
 % Fig number is the same test whatever doPart says, and a png from a previous run is never
