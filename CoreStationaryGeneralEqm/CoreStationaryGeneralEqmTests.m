@@ -77,6 +77,25 @@
 % doPart(20): FHorz PType: GE_by_age with and without GEptype, prices N_j-by-1 (by ptype), age weights as a general eqm
 %             price by ptype, a pooled CustomModelStats [added 2026-12-04; the model of doPart(19), identical types vs
 %             without permanent types, GEptype+GE_by_age vs solo solves, shooting and Anderson]
+% doPart(21): MixHorz PType: agreement with the FHorz PType and InfHorz PType commands, the mixed economy
+%             rebuilt from two non-PType solves, and fminalgo agreement (1, 5, 8, 9, 9 Type-I)
+% doPart(22): MixHorz PType parameter-constraint invariance
+% doPart(23): MixHorz PType intermediateEqns, jequaloneDist forms, shock grids in GE
+% doPart(24): MixHorz PType general eqm conditions by ptype (GEptype)
+% doPart(25): MixHorz PType GEptype parameter-constraint invariance (fminalgo 1, 5 and 9)
+%             [doPart(21)-(25) added 2026-12-08, UNRUN: HeteroAgentStationaryEqm_MixHorz_PType had no test
+%              at all. The mixed economy is one infinite-horizon type (the InfHorz household, sigma=2.2)
+%              and one finite-horizon type (the FHorz household, sigma=1.8), masses 0.5/0.5. fminalgo=9 and
+%              countGEsolves were added to MixHorz the same day, so they also run here for the first
+%              time. Shooting/Anderson factors are untuned, borrowed from the InfHorz PType parts]
+% doPart(26): the price grid (n_p, heteroagentoptions.p_grid) returns the grid point where the general eqm
+%             conditions are smallest, in all five families (InfHorz, FHorz, InfHorz PType, FHorz PType,
+%             MixHorz PType) [added 2026-12-08: every dispatcher picked the LARGEST (max not min). 30 model
+%             solves, no GE loop]
+% Stage 0 of the MixHorz proposal (2026-12-08) also added checks to parts 14, 15, 21 and 24: refusals for a
+% per-type price with no GEptype eqn and for a PTypeDistParamNames that is not a cell (14, 15, 24), MixHorz
+% price history with a per-type eqn and three more MixHorz refusals (24), and a parameter named like an
+% AggVar (21)
 %
 % CUT FROM ABOUT 25 HOURS, 2026-10-09 (the 2026-10-08 full run took that long). CMA-ES runs in doPart(4)
 % only; InfHorz Anderson Type-I is capped at 500 iterations in doPart(2); FHorz shooting factors retuned
@@ -91,7 +110,13 @@
 % Parts are independent: the setup, the addpaths and the grid/parameter preambles all sit OUTSIDE
 % the if-blocks and so always run, and no part reads another part's output. Any subset can be run,
 % in any combination. Anything added to this bank later must keep that true.
-doPart=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+% 2026-12-09: parts 1-20 ran on the Stage 0 code (195 checks, the 2 known InfHorz lsqnonlin failures only);
+% part 21 then died on cprintf (not shipped with the toolkit) in the MixHorz subfns, now fprintf. Rerun 21-26.
+% 2026-12-11: parts 21-23 green on the Stage 0 code (only fminalgo 1 vs 8 fails, the known lsqnonlin failure); part 24 died in the
+% MixHorz GEptype subfn verbose block on a per-type price given as a struct, now fixed. Rerun 24-26.
+% 2026-12-13: 24-26 ran, 49 checks, 4 failed. 26 green. 24: R1/R2 refusals never reached (the per-type setup errored first), size checks moved
+% ahead of it in the MixHorz dispatcher. 25: new start points (fminsearch hit its eval cap; Anderson+softplus diverged from 1.05*r). Rerun 24-25.
+doPart=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0];
 
 %% Diary of the command window output
 if ~exist('./TestOutput','dir')
@@ -400,6 +425,49 @@ if doPart(20)==1
     fprintf('\n===== doPart(20): FHorz PType general eqm eqns and prices that depend on age =====\n')
     output13=CoreStationaryGE_FHorz_PType_GEbyage();
 end % doPart(20): FHorz PType general eqm eqns and prices that depend on age
+
+
+%% ================ MixHorz: mixed horizons, with PType ===============
+% Permanent types with different horizons: one infinite-horizon type (the InfHorz household) and one
+% finite-horizon type (the FHorz household), sigma 2.2 and 1.8, masses 0.5/0.5. N_j, ReturnFn and the
+% N and C FnsToEvaluate are structs by ptype; this is set up inside each subcode.
+
+%% ===== doPart(21): MixHorz PType agreement with the one-horizon families, and fminalgo agreement =====
+if doPart(21)==1
+    fprintf('\n===== doPart(21): MixHorz PType agreement with the one-horizon families, and fminalgo agreement =====\n')
+    output14=CoreStationaryGE_MixHorz_PType_fminalgo(jequaloneDist,AgeWeightParamNames,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,GEPriceParamNames,heteroagentoptionsbaseline,simoptionsbaseline,vfoptionsbaseline);
+end % doPart(21): MixHorz PType agreement with the one-horizon families, and fminalgo agreement
+
+%% ===== doPart(22): MixHorz PType parameter-constraint invariance =====
+if doPart(22)==1
+    fprintf('\n===== doPart(22): MixHorz PType parameter-constraint invariance =====\n')
+    output15=CoreStationaryGE_MixHorz_PType_constraints(jequaloneDist,AgeWeightParamNames,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,GEPriceParamNames,heteroagentoptionsbaseline,simoptionsbaseline,vfoptionsbaseline);
+end % doPart(22): MixHorz PType parameter-constraint invariance
+
+%% ===== doPart(23): MixHorz PType intermediateEqns, jequaloneDist forms, shock grids in GE =====
+if doPart(23)==1
+    fprintf('\n===== doPart(23): MixHorz PType intermediateEqns, jequaloneDist forms, shock grids in GE =====\n')
+    output16=CoreStationaryGE_MixHorz_PType_extraoptions(jequaloneDist,AgeWeightParamNames,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,GEPriceParamNames,heteroagentoptionsbaseline,simoptionsbaseline,vfoptionsbaseline);
+end % doPart(23): MixHorz PType intermediateEqns, jequaloneDist forms, shock grids in GE
+
+%% ===== doPart(24): MixHorz PType general eqm conditions by ptype (GEptype) =====
+if doPart(24)==1
+    fprintf('\n===== doPart(24): MixHorz PType general eqm conditions by ptype (GEptype) =====\n')
+    output17=CoreStationaryGE_MixHorz_PType_GEptype(jequaloneDist,AgeWeightParamNames,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,GEPriceParamNames,heteroagentoptionsbaseline,simoptionsbaseline,vfoptionsbaseline);
+end % doPart(24): MixHorz PType general eqm conditions by ptype (GEptype)
+
+%% ===== doPart(25): MixHorz PType GEptype parameter-constraint invariance =====
+if doPart(25)==1
+    fprintf('\n===== doPart(25): MixHorz PType GEptype parameter-constraint invariance =====\n')
+    output18=CoreStationaryGE_MixHorz_PType_GEptype_constraints(jequaloneDist,AgeWeightParamNames,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,GEPriceParamNames,heteroagentoptionsbaseline,simoptionsbaseline,vfoptionsbaseline);
+end % doPart(25): MixHorz PType GEptype parameter-constraint invariance
+
+
+%% ===== doPart(26): the price grid (n_p) returns the grid point where the GE conditions are smallest =====
+if doPart(26)==1
+    fprintf('\n===== doPart(26): the price grid (n_p) returns the grid point where the GE conditions are smallest =====\n')
+    output19=CoreStationaryGE_pgrid(jequaloneDist,AgeWeightParamNames,n_d,n_a,n_z,N_j,d_grid,a_grid,z_grid,pi_z,Params,DiscountFactorParamNames,GEPriceParamNames,heteroagentoptionsbaseline,simoptionsbaseline,vfoptionsbaseline);
+end % doPart(26): the price grid (n_p) returns the grid point where the GE conditions are smallest
 
 
 %% One verdict for the whole run

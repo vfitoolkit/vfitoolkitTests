@@ -1499,7 +1499,7 @@ bank.
 | `HeteroAgentStationaryEqm_Case1_FHorz_PType` | CoreStationaryGeneralEqm, FHorz TPath PType |
 | `HeteroAgentStationaryEqm_InfHorz_PType` | CoreStationaryGeneralEqm |
 | `CalibrateOLGModel`, `CalibrateBIHAModel` | CalibSGE |
-| **`HeteroAgentStationaryEqm_MixHorz_PType`** (incl. its new GEptype subfn) | **nothing** |
+| `HeteroAgentStationaryEqm_MixHorz_PType` (incl. its GEptype subfn) | CoreStationaryGeneralEqm parts 21–25 (built 2026-12-08, **not yet run**) |
 | **`HeteroAgentStationaryEqm_FHorz_PType2L`** | **nothing** |
 | **`HeteroAgentStationaryEqm_FHorz_CPU`** | **nothing** |
 | **`CalibrateOLGModel_PType`, `CalibrateBIHAModel_PType`** | **nothing**; planned in CalibSGE |
@@ -1509,7 +1509,7 @@ bank.
 | `heteroagentoptions.fminalgo` | 1, 4 (FHorz only), 5, 8, 9 (Type-I and Type-II) | **0, 2, 3, 6, 7** |
 | `transpathoptions.GEnewprice` | 1, 2, 3 | — |
 | constraints | `constrain0to1`, `constrainpositive` (`softplus`, `log`), `constrainAtoB`, all three together, and per-type under GEptype | — |
-| other | `intermediateEqns` (and per ptype), `GEptype`, `multiGEweights`, shock grids in GE, `jequaloneDist` as a function, `maxiter=0` | a `jequaloneDist` function handle in **PType** GE; the `n_p` price-grid path |
+| other | `intermediateEqns` (and per ptype), `GEptype`, `multiGEweights`, shock grids in GE, `jequaloneDist` as a function, `maxiter=0`, the `n_p` price-grid path (part 26, from 2026-12-08, not yet run) | a `jequaloneDist` function handle in **PType** GE |
 
 ### Known failures
 
@@ -1529,9 +1529,10 @@ bank.
 
 ### Gaps
 
-- **Four GE entry points have no test at all:** MixHorz PType, PType2L, the CPU path and the two
-  PType calibration commands. MixHorz GEptype and InfHorz GEptype were built test-first on
-  2026-09-23. InfHorz GEptype now runs in parts 15 and 17; MixHorz has never run.
+- **Three GE entry points have no test at all:** PType2L, the CPU path and the two PType
+  calibration commands. MixHorz PType (and its GEptype subfn, built test-first 2026-09-23) has
+  parts 21–25 since 2026-12-08, not yet run. `fminalgo=9` and `countGEsolves` were added to
+  MixHorz the same day and run there for the first time.
 - **fminalgo 0, 2, 3, 6 and 7 are untested.** 6 is constrained fmincon, which needs bounds.
 - **A `jequaloneDist` function handle in PType GE is untested.** The bank's PType
   `jequaloneDist` is numeric.

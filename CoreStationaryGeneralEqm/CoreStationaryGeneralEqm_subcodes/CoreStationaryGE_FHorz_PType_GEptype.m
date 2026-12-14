@@ -152,6 +152,22 @@ heteroagentoptionsG5.intermediateEqns.taxbase=@(tau,r,N,alpha,delta,A) tau*((1-a
 heteroagentoptionsG5.intermediateEqnsptype={'taxbase'};
 [~,GEcondnsG5]=HeteroAgentStationaryEqm_Case1_FHorz_PType(n_d, n_a, n_z, N_j, Names_i, n_p, pi_z, d_grid, a_grid, z_grid, jequaloneDist, ReturnFn, FnsToEvaluate, GeneralEqmEqnsG5, ParamsG3, DiscountFactorParamNames, AgeWeightParamNames, PTypeDistParamNames, GEPriceParamNames,heteroagentoptionsG5, simoptions, vfoptions);
 
+%% R3, R5: refusals in the dispatcher (added 2026-12-08), both at maxiter=0 so each errors before any solve
+% R3 a per-type price (Tr as a struct) with no GEptype eqn to pin it down: it used to reach the economy-wide subfn,
+% which indexed it as a scalar. R5 PTypeDistParamNames that is not a cell (the dispatcher used to have a dead
+% numeric branch and then read PTypeDistParamNames{1} anyway).
+errR=zeros(1,2);
+try
+    HeteroAgentStationaryEqm_Case1_FHorz_PType(n_d, n_a, n_z, N_j, Names_i, n_p, pi_z, d_grid, a_grid, z_grid, jequaloneDist, ReturnFn, FnsToEvaluate, GeneralEqmEqns, ParamsG1, DiscountFactorParamNames, AgeWeightParamNames, PTypeDistParamNames, GEPriceParamNames,heteroagentoptions0, simoptions, vfoptions);
+catch ME
+    errR(1)=contains(ME.message,'but none of the general eqm eqns do');
+end
+try
+    HeteroAgentStationaryEqm_Case1_FHorz_PType(n_d, n_a, n_z, N_j, Names_i, n_p, pi_z, d_grid, a_grid, z_grid, jequaloneDist, ReturnFn, FnsToEvaluate, GeneralEqmEqns, ParamsID, DiscountFactorParamNames, AgeWeightParamNames, 'ptypemass', GEPriceParamNames,heteroagentoptions0, simoptions, vfoptions);
+catch ME
+    errR(2)=contains(ME.message,'PTypeDistParamNames should be a cell');
+end
+
 %% Compare
 % G1: the per-type GovBudget entries must each equal the economy-wide one, and the other two
 % conditions must be untouched.
@@ -192,6 +208,8 @@ fprintf('all three conditions by ptype: solo answers r=(%.6f, %.6f) Tr=(%.6f, %.
 fprintf('all three conditions by ptype vs two solo one-type solves, this should be near zero: %.3e \n',dG4a)
 fprintf('the two solo one-type solves, this should NOT be zero: %.3e \n',dG4b)
 fprintf('per-type intermediate eqn vs the same tax base inline, this should be zero: %.3e \n',dG5)
+fprintf('refusal (R3) a per-type price with no general eqm eqn by ptype, should be one: %i \n',errR(1))
+fprintf('refusal (R5) PTypeDistParamNames that is not a cell, should be one: %i \n',errR(2))
 
 output.GEcondnsG1base=GEcondnsG1base;
 output.GEcondnsG1=GEcondnsG1;
