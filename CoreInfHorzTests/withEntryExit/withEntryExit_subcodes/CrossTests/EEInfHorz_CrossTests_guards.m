@@ -5,9 +5,13 @@ function output=EEInfHorz_CrossTests_guards(n_d,n_a,n_z,d_grid,a_grid,z_grid,pi_
 % a failed check rather than as a silently-accepted bad input, and several probes below are
 % expected to fail today, so running them bare would abort the bank.
 %
-% Probes 6 and 7 are the CPU raws. They are deliberately out of this bank's scope (the bank is
-% GPU only), but 6 of the 11 entry-exit raws live there and it is worth having the diary record
-% what happens when they are asked for, so that their status is not simply unknown.
+% Each guard passes only if the error is the toolkit's own refusal (its message contains the
+% expected text), not just any error: guard 2 used to pass on a MATLAB 'output not assigned'
+% error and guard 4 on 'Not enough input arguments', which say nothing about the input check.
+%
+% Probe 6 and guard 7 are the CPU raws. They are deliberately out of this bank's scope (the bank
+% is GPU only), but 6 of the 11 entry-exit raws live there and it is worth having the diary
+% record what happens when they are asked for, so that their status is not simply unknown.
 
 N_a=prod(n_a);
 N_z=prod(n_z);
@@ -38,7 +42,7 @@ try
     vf=struct(); vf.parallel=2; vf.endogenousexit=1; % but no vf.ReturnToExitFn
     Vt=ValueFnIter_InfHorz(0,n_a,n_z,[],a_grid,z_grid,pi_z,ReturnFn,Params,DiscountFactorParamNames,[],vf); %#ok<NASGU>
 catch ME
-    ok=1; msg=ME.message;
+    msg=ME.message; ok=double(contains(msg,'requires that you specify vfoptions.ReturnToExitFn'));
 end
 fprintf('1. endogenousexit=1 without ReturnToExitFn errors, this should be one: %d \n',ok)
 fprintf('   message: %s \n',msg)
@@ -51,20 +55,19 @@ try
     % but no vf.exitprobabilities
     Vt=ValueFnIter_InfHorz(0,n_a,n_z,[],a_grid,z_grid,pi_z,ReturnFn,Params,DiscountFactorParamNames,[],vf); %#ok<NASGU>
 catch ME
-    ok=1; msg=ME.message;
+    msg=ME.message; ok=double(contains(msg,'requires that you specify vfoptions.exitprobabilities'));
 end
 fprintf('2. endogenousexit=2 without exitprobabilities errors, this should be one: %d \n',ok)
 fprintf('   message: %s \n',msg)
 
 %% 3. lowmemory=1 must error
-% ValueFnIter_InfHorz_EndogExit says so explicitly: 'endogenousexit does allow for
-% vfoptions.lowmemory=1' (the message reads as a typo for 'does not allow').
+% ValueFnIter_InfHorz_EndogExit refuses it explicitly.
 ok=0; msg='';
 try
     vf=vfoptionsbaseline; vf.lowmemory=1;
     Vt=ValueFnIter_InfHorz(0,n_a,n_z,[],a_grid,z_grid,pi_z,ReturnFn,Params,DiscountFactorParamNames,[],vf); %#ok<NASGU>
 catch ME
-    ok=1; msg=ME.message;
+    msg=ME.message; ok=double(contains(msg,'does not allow vfoptions.lowmemory=1'));
 end
 fprintf('3. lowmemory=1 errors, this should be one: %d \n',ok)
 fprintf('   message: %s \n',msg)
@@ -77,7 +80,7 @@ try
     Paramst=Params; Paramst.zeta=1-gather(ExitPolicyt);
     StationaryDistt=StationaryDist_InfHorz(Policyt,0,n_a,n_z,pi_z,simoptionsbaseline,Paramst); % no EntryExitParamNames
 catch ME
-    ok=1; msg=ME.message;
+    msg=ME.message; ok=double(contains(msg,'requires the Parameters and EntryExitParamNames inputs'));
 end
 fprintf('4. entry-exit StationaryDist without EntryExitParamNames errors, this should be one: %d \n',ok)
 fprintf('   message: %s \n',msg)
@@ -102,7 +105,7 @@ end
 % difference of exactly zero from the plain path, i.e. SemiEndogShock was being silently ignored
 % whenever there was a d, because the dispatcher only reads it inside its n_d(1)==0 branch. It
 % now errors instead, so this is a 'should be one' like the other guards.
-fprintf('5. semi-endogenous shock WITH d errors (it used to be silently ignored), this should be one: %i \n',ok==0)
+fprintf('5. semi-endogenous shock WITH d errors (it used to be silently ignored), this should be one: %i \n',ok==0 && contains(msg,'only implemented without d'))
 if ok==1
     fprintf('   RAN INSTEAD OF ERRORING; difference from the plain path: %.3e (zero means it was ignored again) \n',samesame)
 else
@@ -124,13 +127,13 @@ if ok~=1
     fprintf('   message: %s \n',msg)
 end
 
-%% 7. PROBE: endogenousexit=2 on the CPU (parallel=0)
-% Expected to misbehave: the parallel==0 and parallel==1 branches of
-% ValueFnIter_InfHorz_EndogExit2 are commented out, so VKron is never assigned and the failure
-% is an 'undefined variable' rather than a clean 'not implemented'.
+%% 7. endogenousexit=2 on the CPU (parallel=0) must error
+% The parallel==0 and parallel==1 branches of ValueFnIter_InfHorz_EndogExit2 are commented out.
+% This started as a probe: the failure was an 'undefined variable VKron' from inside the raw.
+% ValueFnIter_InfHorz now refuses it before calling the raw, so this is a guard.
 % There is no d in this model (n_d=0), so the exit2 ReturnToExitFn is (aprime,a,z,...). It used to
 % have a leading d, which made EndogExit2 read z as a parameter; now that a missing parameter is
-% an error, that would have replaced the failure this probe is recording.
+% an error, that would have replaced the failure this guard is checking for.
 ok=0; msg='';
 try
     vf=vfoptionsbaseline; vf.parallel=0; vf.endogenousexit=2;
@@ -138,14 +141,11 @@ try
     vf.exitprobabilities={'exitprob_endog','exitprob_exog'};
     vf.endogenousexitcontinuationcost={'continuationcost'};
     Vt=ValueFnIter_InfHorz(0,n_a,n_z,[],a_grid,z_grid,pi_z,ReturnFn,Params,DiscountFactorParamNames,[],vf); %#ok<NASGU>
-    ok=1;
 catch ME
-    msg=ME.message;
+    msg=ME.message; ok=double(contains(msg,'endogenousexit=2 is only implemented on the gpu'));
 end
-fprintf('7. PROBE endogenousexit=2 with parallel=0 (CPU) ran: %d \n',ok)
-if ok~=1
-    fprintf('   message: %s \n',msg)
-end
+fprintf('7. endogenousexit=2 with parallel=0 (CPU) errors, this should be one: %d \n',ok)
+fprintf('   message: %s \n',msg)
 
 %%
 output=struct();
