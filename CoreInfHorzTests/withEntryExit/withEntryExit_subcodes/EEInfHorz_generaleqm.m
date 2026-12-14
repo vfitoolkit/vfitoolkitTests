@@ -116,7 +116,7 @@ if ~isempty(iib)
     %     exitprob_exog + exitprob_endog*(share of the mass that chooses to exit),
     % so it can never fall below exitprob_exog, and with Ne=1 the mass is at most 1/exitprob_exog.
     exitbymass=gather(Params.exitprob_exog+Params.exitprob_endog*sum(Dne.pdf(:).*reshape(gather(ExitPolicyne),[],1)));
-    fprintf('  at p=%g: exit rate by mass = %.4f (of which voluntary %.4f), mass at Ne=1 = %g \n',Params.p,exitbymass,exitbymass-Params.exitprob_exog,gather(Dne.mass))
+    fprintf('  at the starting price p=%g: exit rate by mass = %.4f (of which voluntary %.4f), mass at Ne=1 = %g \n',Params.p,exitbymass,exitbymass-Params.exitprob_exog,gather(Dne.mass))
     fprintf('exit rate by mass at the starting price is at least exitprob_exog, this should be one: %i \n',exitbymass>=Params.exitprob_exog)
     fprintf('stationary mass agrees with Ne/(exit rate by mass), relative gap, this should be close to zero: %.3e \n',abs(gather(Dne.mass)-1/exitbymass)*exitbymass)
 end
@@ -169,6 +169,18 @@ StationaryDiste=StationaryDist_InfHorz(Policye,0,n_a,n_z,pi_z,simoptions1,Params
 fprintf('StationaryDist.pdf sums to one, this should be zero: %.3e \n',abs(sum(gather(StationaryDiste.pdf(:)))-1))
 fprintf('StationaryDist.pdf has no NaN, this should be zero: %i \n',sum(isnan(gather(StationaryDiste.pdf(:)))))
 fprintf('mass of existing agents at the eqm: %g \n',gather(StationaryDiste.mass))
+% Voluntary exit BY MASS, at the eqm price. This is what says the GE exercises the exit DECISION
+% and not only the exogenous leg: the share of the stationary mass sitting in states that choose
+% to exit. It has to be measured here, not at the solver's starting price: at p=2.5 the only exit
+% states are the forced a>empcap*z ones, which carry no mass, while at the lower eqm price the
+% least productive firms choose to leave. Mass balance then says
+%     Ne = mass*(exitprob_exog + exitprob_endog*voluntary share),
+% which is checked alongside, now at the eqm.
+volexite=gather(sum(StationaryDiste.pdf(:).*reshape(ExitPolicye,[],1)));
+exitbymasse=Params.exitprob_exog+Params.exitprob_endog*volexite;
+fprintf('at the eqm: share of the mass that chooses to exit %.4f, exit rate by mass %.4f \n',volexite,exitbymasse)
+fprintf('voluntary exit by mass at the eqm, this should NOT be zero: %.3e \n',volexite)
+fprintf('stationary mass agrees with Ne/(exit rate by mass) at the eqm, relative gap, this should be close to zero: %.3e \n',abs(gather(StationaryDiste.mass)-Params.Ne/exitbymasse)/(Params.Ne/exitbymasse))
 
 AggVarse=EvalFnOnAgentDist_AggVars_InfHorz(StationaryDiste,Policye,FnsToEvaluate,Params,[],0,n_a,n_z,[],a_grid,z_grid,simoptions1,EntryExitParamNames,PolicyWhenExite);
 fprintf('eqm Y = %g, eqm employment = %g \n',AggVarse.Y.Aggregate,AggVarse.employment.Aggregate)
