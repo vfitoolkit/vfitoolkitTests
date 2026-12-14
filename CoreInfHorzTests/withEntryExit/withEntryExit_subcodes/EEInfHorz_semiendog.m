@@ -57,7 +57,7 @@ fprintf('V census: %i finite, %i -Inf, %i +Inf, %i NaN (of %i) \n', ...
     sum(isfinite(V1(:))),sum(V1(:)==-Inf),sum(V1(:)==Inf),sum(isnan(V1(:))),numel(V1));
 fprintf('NaN in V, this should be zero: %i \n',sum(isnan(V1(:))))
 fprintf('ExitPolicy is binary, this should be zero: %i \n',sum(~(ExitPolicy1(:)==0 | ExitPolicy1(:)==1)))
-fprintf('semi-endogenous shock actually changed the answer, this should be non-zero: %.3e \n',max(abs(V1(:)-Vp(:))))
+fprintf('semi-endogenous shock actually changed the answer, this should NOT be zero: %.3e \n',max(abs(V1(:)-Vp(:))))
 
 %% Howards on/off
 vfoptions1_noH=vfoptions1;

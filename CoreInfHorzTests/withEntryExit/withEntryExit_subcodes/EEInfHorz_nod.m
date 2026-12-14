@@ -25,8 +25,8 @@ avals=repmat(a_grid,1,N_z);
 zvals=repmat(gather(z_grid)',N_a,1);
 n_stayinfeasible=sum(sum(avals>Params.empcap*zvals));
 n_exitforbidden=sum(sum(avals<Params.minexit));
-fprintf('states where staying is infeasible (a>empcap*z), this should be non-zero: %i of %i \n',n_stayinfeasible,N_a*N_z)
-fprintf('states where exit is forbidden (a<minexit), this should be non-zero: %i of %i \n',n_exitforbidden,N_a*N_z)
+fprintf('states where staying is infeasible (a>empcap*z), this should NOT be zero: %i of %i \n',n_stayinfeasible,N_a*N_z)
+fprintf('states where exit is forbidden (a<minexit), this should NOT be zero: %i of %i \n',n_exitforbidden,N_a*N_z)
 
 %% Census of V
 % max(abs(A-B)) IGNORES NaN, so every 'this should be zero' below is silently vacuous wherever
@@ -112,8 +112,16 @@ simoptionsPanel.entryinpanel=0;
 simoptionsPanel.numbersims=10^4;
 simoptionsPanel.simperiods=20;
 SimPanel1=SimPanelValues_InfHorz(StationaryDist1,Policy1,FnsToEvaluate,[],Params,0,n_a,n_z,[],a_grid,z_grid,pi_z,simoptionsPanel,EntryExitParamNames);
-fprintf('SimPanelValues ran; period-1 mean employment vs AggVars per-survivor mean (Monte Carlo) \n')
-[percapita(AggVars1.employment.Aggregate), mean(SimPanel1.employment(1,:),'omitnan')]
+% Period 1 is drawn from the stationary distribution; the firms that exit in it have Policy==0,
+% which the panel turns into NaN, so the omitnan mean is over survivors, like percapita().
+% The observation count comes first: with no observations the mean is NaN, and a NaN would
+% not show up as a failed 'close to zero' check.
+nobs1=sum(~isnan(SimPanel1.employment(1,:)));
+fprintf('SimPanel has survivors in period 1, this should be one: %i \n',nobs1>0)
+agg1=percapita(AggVars1.employment.Aggregate);
+sim1=mean(SimPanel1.employment(1,:),'omitnan');
+fprintf('period-1 mean employment: AggVars per-survivor %.5f, SimPanel %.5f (%i survivors of %i) \n',agg1,sim1,nobs1,simoptionsPanel.numbersims)
+fprintf('SimPanel period-1 mean employment vs AggVars, relative gap (Monte Carlo), this should be close to zero: %.3e \n',abs(sim1-agg1)/abs(agg1))
 
 %% Plot the exit decision
 fig=figure(figure_c); %#ok<NASGU>

@@ -83,7 +83,7 @@ fprintf('ExitPolicy is binary, this should be zero: %i \n',sum(~(ExitPolicy3(:)=
 % Compare only where both are finite. V3 legitimately carries -Inf now (the exit2 fix turned the
 % old NaN into the correct -Inf), and max(abs(finite-(-Inf))) is just Inf, which says nothing.
 bothfinite=isfinite(V3(:)) & isfinite(V1(:));
-fprintf('the mixture actually changed the answer, this should be non-zero: %.3e \n',max(abs(V3(bothfinite)-V1(bothfinite))))
+fprintf('the mixture actually changed the answer, this should NOT be zero: %.3e \n',max(abs(V3(bothfinite)-V1(bothfinite))))
 
 %% Howards on/off, under the three-way mixture
 vf2_noH=vf2;
@@ -111,6 +111,33 @@ StationaryDist2=StationaryDist_InfHorz(Policy3,0,n_a,n_z,pi_z,simoptions2,Params
 fprintf('\nStationaryDist.pdf sums to one, this should be zero: %.3e \n',abs(sum(gather(StationaryDist2.pdf(:)))-1))
 fprintf('StationaryDist.pdf has no NaN, this should be zero: %i \n',sum(isnan(gather(StationaryDist2.pdf(:)))))
 fprintf('StationaryDist.mass is finite and positive, this should be one: %i \n',isfinite(gather(StationaryDist2.mass)) && gather(StationaryDist2.mass)>0)
+
+%% SimPanelValues under endogenousexit=2, against AggVars
+% Under the mixture every firm acts in the period it exits: AggVars (_Mass_MixExit) weights each
+% state by exitprobs(1)*Policy + exitprobs(2)*[(1-ExitPolicy)*Policy + ExitPolicy*PolicyWhenExit]
+% + exitprobs(3)*PolicyWhenExit, sums over the whole pdf, and multiplies by the mass. So the
+% per-firm mean is Aggregate/mass, with no survivor share (unlike endogenousexit=1, where exiting
+% firms have no policy). Period 1 of the panel is drawn from the same pdf; the panel uses
+% PolicyWhenExit for the firms whose next period is NaN (they exit, either way), Policy otherwise.
+% The comparison only has teeth if Policy and PolicyWhenExit give different employment, so that
+% is printed first: if it is zero, the panel could exit the wrong firms and still agree.
+fprintf('\n----- SimPanelValues under endogenousexit=2 ----- \n')
+AggVars2=EvalFnOnAgentDist_AggVars_InfHorz(StationaryDist2,Policy3,FnsToEvaluate,Params3,[],0,n_a,n_z,[],a_grid,z_grid,simoptions2,EntryExitParamNames,PolicyWhenExit3);
+AggVars2stay=EvalFnOnAgentDist_AggVars_InfHorz(StationaryDist2,Policy3,FnsToEvaluate,Params3,[],0,n_a,n_z,[],a_grid,z_grid,simoptions2,EntryExitParamNames,Policy3); % as if exiting firms kept Policy
+agg2=gather(AggVars2.employment.Aggregate)/gather(StationaryDist2.mass);
+agg2stay=gather(AggVars2stay.employment.Aggregate)/gather(StationaryDist2.mass);
+fprintf('Policy and PolicyWhenExit give different mean employment, relative difference, this should NOT be zero: %.3e \n',abs(agg2-agg2stay)/abs(agg2))
+
+simoptionsPanel2=simoptions2;
+simoptionsPanel2.entryinpanel=0; % follow the initial firms only
+simoptionsPanel2.numbersims=10^4;
+simoptionsPanel2.simperiods=2; % only period 1 is compared; the second period is what tells the panel which firms exit in period 1
+SimPanel2=SimPanelValues_InfHorz(StationaryDist2,Policy3,FnsToEvaluate,[],Params3,0,n_a,n_z,[],a_grid,z_grid,pi_z,simoptionsPanel2,EntryExitParamNames,PolicyWhenExit3);
+nobs2=sum(~isnan(SimPanel2.employment(1,:)));
+fprintf('SimPanel has observations in period 1, this should be one: %i \n',nobs2>0)
+sim2=mean(SimPanel2.employment(1,:),'omitnan');
+fprintf('period-1 mean employment: AggVars per firm %.5f, SimPanel %.5f (%i firms of %i), if exiting firms kept Policy %.5f \n',agg2,sim2,nobs2,simoptionsPanel2.numbersims,agg2stay)
+fprintf('SimPanel period-1 mean employment vs AggVars, relative gap (Monte Carlo), this should be close to zero: %.3e \n',abs(sim2-agg2)/abs(agg2))
 
 %% Plot the exit decision under the three-way mixture
 fig=figure(figure_c); %#ok<NASGU>
